@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Tenn lampen</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1c2340">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root { --tekst: #fff; --knapp: rgba(255,255,255,.18); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tekst);
+         background: #1c2340; transition: background 1.2s; user-select: none; -webkit-user-select: none; }
+  #himmel { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  #app { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100dvh;
+         max-width: 900px; margin: 0 auto; padding: env(safe-area-inset-top) 10px env(safe-area-inset-bottom); }
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 4px 2px; }
+  .tittel { font-weight: 800; font-size: 1.25rem; white-space: nowrap; }
+  .info { flex: 1; text-align: right; font-size: .95rem; opacity: .92; line-height: 1.2; }
+  .info b { font-size: 1.05rem; }
+  .ikonknapp { border: none; background: var(--knapp); color: var(--tekst); font-size: 1.3rem;
+               width: 44px; height: 44px; border-radius: 14px; cursor: pointer; flex: none; }
+  #melding { text-align: center; font-size: .98rem; min-height: 2.6em; padding: 4px 10px 0;
+             opacity: .95; transition: opacity .6s; line-height: 1.3; }
+  #brettboks { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  #brett { touch-action: none; display: block; cursor: pointer; }
+  #status { text-align: center; font-size: 1rem; padding: 4px; min-height: 2em; display: flex;
+            align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  #status button { border: none; border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 1rem;
+                   background: #ffd23f; color: #3a2a00; cursor: pointer; }
+  nav { display: flex; gap: 8px; justify-content: center; padding: 6px 0 12px; }
+  nav button { flex: 1; min-width: 0; max-width: 150px; padding: 12px 4px; border-radius: 14px; border: none;
+               background: var(--knapp); color: var(--tekst); font-size: .98rem; font-weight: 600; cursor: pointer;
+               backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); white-space: nowrap; }
+  nav button:disabled { opacity: .35; cursor: default; }
+  nav button:active:not(:disabled), .ikonknapp:active { transform: scale(.95); }
+  .lag { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
+         background: rgba(0,0,0,.45); padding: 16px; }
+  .skjult { display: none !important; }
+  .kort { background: #fffdf7; color: #222; border-radius: 22px; padding: 22px 20px; max-width: 430px; width: 100%;
+          max-height: 90dvh; overflow: auto; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.4);
+          animation: inn .45s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes inn { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .kort h2 { margin: 4px 0 8px; font-size: 1.5rem; }
+  .kort h3 { margin: 18px 0 6px; font-size: 1.05rem; }
+  .kort p { margin: 6px 0; line-height: 1.45; }
+  .kort .stor { font-size: 3.2rem; line-height: 1; }
+  .kort .liten { font-size: .9rem; color: #666; }
+  .kort button { display: block; width: 100%; margin: 8px 0 0; padding: 13px; border: none; border-radius: 14px;
+                 font-size: 1.05rem; font-weight: 700; background: #ffd23f; color: #3a2a00; cursor: pointer; }
+  .kort button.sek { background: #ece8df; color: #333; font-weight: 600; }
+  .hjelp { text-align: left; }
+  .hjelp p { display: flex; gap: 10px; }
+  .hjelp p span:first-child { font-size: 1.4rem; flex: none; width: 1.8rem; text-align: center; }
+  .nivaaer { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; max-height: 200px;
+             overflow: auto; padding: 2px; }
+  .nivaaer button { margin: 0; padding: 8px 2px; font-size: .95rem; background: #ece8df; color: #333; }
+  .nivaaer button.her { background: #ffd23f; color: #3a2a00; }
+</style>
+</head>
+<body>
+<canvas id="himmel"></canvas>
+<div id="app">
+  <header>
+    <div class="tittel">💡 Tenn lampen</div>
+    <div class="info"><b id="nivaa">Nivå 1</b><br><span id="tema">Solskinn</span></div>
+    <button class="ikonknapp" id="menyKnapp" aria-label="Meny">☰</button>
+  </header>
+  <div id="melding"></div>
+  <div id="brettboks"><canvas id="brett"></canvas></div>
+  <div id="status"></div>
+  <nav>
+    <button id="tilbake3" title="Tre nivåer tilbake">⏪ 3</button>
+    <button id="tilbake1" title="Ett nivå tilbake">◀ 1</button>
+    <button id="nyttBrett" title="Et nytt brett på samme nivå">🔀 Nytt</button>
+    <button id="hintKnapp" title="Få hjelp med én bit">💡 Hint</button>
+    <button id="frem1" title="Ett nivå fram">1 ▶</button>
+  </nav>
+</div>
+
+<!-- Når alle lampene lyser -->
+<div id="vinn" class="lag skjult">
+  <div class="kort">
+    <div class="stor" id="vinnIkon">💡</div>
+    <h2 id="vinnTittel">Lyset er tent!</h2>
+    <p id="vinnTekst"></p>
+    <p class="liten" id="vinnStat"></p>
+    <button id="neste">Neste nivå ▶</button>
+    <button id="enTil" class="sek">Et brett til på dette nivået</button>
+    <button id="seBrett" class="sek">Se på brettet</button>
+  </div>
+</div>
+
+<!-- Meny -->
+<div id="meny" class="lag skjult">
+  <div class="kort">
+    <h2>Meny</h2>
+    <button id="mLyd" class="sek">🔊 Lyd: på</button>
+    <button id="mHjelp" class="sek">❓ Slik spiller du</button>
+    <h3>Velg nivå</h3>
+    <p class="liten">Du kan gå tilbake til alle nivåer du har nådd.</p>
+    <div id="nivaaListe" class="nivaaer"></div>
+    <h3>Nytt spill</h3>
+    <p class="liten">Lager helt nye brett på alle nivåer.</p>
+    <button id="mNyFra1">Nye brett fra nivå 1</button>
+    <button id="mNyHer">Nye brett, bli på nivå <span id="mHerNr">1</span></button>
+    <button id="mLukk" class="sek">Lukk</button>
+  </div>
+</div>
+
+<!-- Hjelp -->
+<div id="hjelp" class="lag skjult">
+  <div class="kort hjelp">
+    <h2 style="text-align:center">Slik spiller du</h2>
+    <p><span>👆</span><span>Trykk på en ledningsbit for å snu den en kvart runde.</span></p>
+    <p><span>🔋</span><span>Få strømmen fra batteriet helt fram til alle lampene. Ledninger med strøm gnistrer.</span></p>
+    <p><span>🔩</span><span>Biter med skruer i hjørnene sitter fast. De står allerede riktig.</span></p>
+    <p><span>🎚️</span><span>Brytere (fra nivå 6): trykk for å skifte vei. Brytere med samme farge skifter sammen.</span></p>
+    <p><span>🎨</span><span>Flere batterier (fra nivå 9): hver lampe vil ha strøm i sin egen farge, og kretsene må ikke røre hverandre.</span></p>
+    <p><span>⚙️</span><span>Tannhjul (fra nivå 14): biter med tannhjul i samme farge snur seg sammen.</span></p>
+    <p><span>🌿</span><span>Ingen klokke og ingen hast. Står du fast, trykk «Hint», så setter maskinen én bit riktig.</span></p>
+    <p><span>⏪</span><span>Gå tilbake ett eller tre nivåer når du vil, eller velg nivå i menyen. Spillet husker hvor du er.</span></p>
+    <button id="hjelpLukk">Skjønner!</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   TENN LAMPEN – et rolig hjernespill.
+   Snu ledningsbitene slik at strømmen går fra batteriet til lampene.
+   Maskinen lager brettene selv: først legger den en ferdig, riktig
+   ledningsvei (et «tre» fra batteriet), så vrir den bitene tilfeldig.
+   Derfor kan alle brett alltid løses.
+   ===================================================================== */
+
+// ---------- Tilfeldige tall som kan gjentas (samme frø = samme brett) ----------
+function lagRng(frø) {
+  let a = frø >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0; let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash(...deler) {
+  let h = 2166136261 >>> 0; const s = deler.join('|');
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+// ---------- Retninger: nord=1, øst=2, sør=4, vest=8 ----------
+const RETN = [{b:1,dx:0,dy:-1},{b:2,dx:1,dy:0},{b:4,dx:0,dy:1},{b:8,dx:-1,dy:0}];
+const MOT = {1:4, 2:8, 4:1, 8:2};
+function roter(m, k) { k = ((k % 4) + 4) % 4; for (let i = 0; i < k; i++) m = ((m << 1) | (m >> 3)) & 15; return m; }
+function antall(m) { return (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1) + ((m >> 3) & 1); }
+
+// ---------- Hvor vanskelig hvert nivå er ----------
+function oppsett(L) {
+  const STR = [[3,3],[3,4],[4,4],[4,5],[5,5],[5,6],[5,6],[6,6],[6,7],[6,7],[6,7],[7,7],[7,7],[7,8],[7,8],[7,8],[7,9]];
+  const pause = L > 10 && L % 5 === 0;          // hvert 5. nivå etter 10 er en rolig pustepause
+  const e = pause ? Math.max(5, L - 7) : L;
+  const [w, h] = STR[Math.min(e, STR.length) - 1];
+  const farger = e < 9 ? 1 : e < 18 ? 2 : (L % 3 === 0 ? 3 : 2);
+  let lamper = e <= 2 ? 1 : e <= 5 ? 2 : e <= 9 ? 3 : e <= 16 ? 4 : 5;
+  lamper = Math.max(lamper, farger);
+  return {
+    w, h, farger, lamper, pause,
+    laast: Math.max(0.05, 0.45 - (e - 1) * 0.03),   // andel biter som sitter fast (hjelp)
+    hindre: e < 4 ? 0 : Math.round(w * h * 0.07),
+    brytere: e < 6 ? 0 : e < 10 ? 1 : e < 16 ? 2 : 3,
+    bryterGrupper: e >= 11,
+    lenker: e < 14 ? 0 : e < 20 ? 1 : 2
+  };
+}
+
+// ---------- Brettmaker ----------
+function lagBrett(L, frø) {
+  const o = oppsett(L);
+  for (let forsøk = 0; forsøk < 120; forsøk++) {
+    const b = prøvBrett(o, lagRng(hash(frø, L, forsøk)), forsøk);
+    if (b) { b.oppsett = o; b.nivå = L; return b; }
+  }
+  return null;
+}
+
+function prøvBrett(o, r, forsøk) {
+  const W = o.w, H = o.h, n = W * H;
+  const tilf = arr => arr[Math.floor(r() * arr.length)];
+  const hinder = new Array(n).fill(false);
+  const antHinder = forsøk > 60 ? 0 : o.hindre;
+  for (let k = 0; k < antHinder; k++) hinder[Math.floor(r() * n)] = true;
+  const fri = []; for (let i = 0; i < n; i++) if (!hinder[i]) fri.push(i);
+  const xy = i => [i % W, Math.floor(i / W)];
+  const avst = (a, b) => { const [ax, ay] = xy(a), [bx, by] = xy(b); return Math.abs(ax - bx) + Math.abs(ay - by); };
+  const nabo = (i, d) => { const x = i % W + RETN[d].dx, y = Math.floor(i / W) + RETN[d].dy;
+    return (x < 0 || y < 0 || x >= W || y >= H) ? -1 : y * W + x; };
+
+  // batterier, så langt fra hverandre som mulig
+  const bat = [];
+  for (let c = 0; c < o.farger; c++) {
+    let best = -1, bs = -1;
+    for (let t = 0; t < 40; t++) {
+      const i = tilf(fri); if (bat.includes(i)) continue;
+      const s = (bat.length ? Math.min(...bat.map(b => avst(b, i))) : 0) + r() * 1.5;
+      if (s > bs) { bs = s; best = i; }
+    }
+    if (best < 0) return null;
+    bat.push(best);
+  }
+  const batSet = new Set(bat);
+
+  // Bygg riktig ledningsvei (et tre per batteri) som dekker brettet
+  const eier = new Array(n).fill(-1), maske = new Array(n).fill(0), forelder = new Array(n).fill(-1);
+  const grense = [];
+  const leggTil = i => { for (let d = 0; d < 4; d++) { const j = nabo(i, d); if (j >= 0 && !hinder[j] && eier[j] < 0) grense.push([i, d, j]); } };
+  bat.forEach((b, c) => { eier[b] = c; leggTil(b); });
+  while (grense.length) {
+    const k = r() < 0.55 ? grense.length - 1 - Math.floor(r() * Math.min(3, grense.length)) : Math.floor(r() * grense.length);
+    const [i, d, j] = grense.splice(k, 1)[0];
+    if (eier[j] >= 0) continue;
+    if (batSet.has(i) && antall(maske[i]) >= 2) continue;
+    maske[i] |= RETN[d].b; maske[j] |= MOT[RETN[d].b]; eier[j] = eier[i]; forelder[j] = i; leggTil(j);
+  }
+  for (let i = 0; i < n; i++) if (!hinder[i] && eier[i] < 0) hinder[i] = true;
+  for (const b of bat) if (!maske[b]) return null;
+
+  // avstand fra batteriet langs riktig vei
+  const dist = new Array(n).fill(-1); const kø = [...bat]; bat.forEach(b => dist[b] = 0);
+  for (let h = 0; h < kø.length; h++) { const i = kø[h];
+    for (let d = 0; d < 4; d++) if (maske[i] & RETN[d].b) { const j = nabo(i, d); if (dist[j] < 0) { dist[j] = dist[i] + 1; kø.push(j); } } }
+
+  // størrelse på hvert tre
+  const str = new Array(o.farger).fill(0); for (let i = 0; i < n; i++) if (eier[i] >= 0) str[eier[i]]++;
+  const minStr = Math.max(3, Math.floor(n / (o.farger * 3.2)));
+  if (forsøk < 90 && str.some(s => s < minStr)) return null;
+
+  // lamper på endene av ledningene, helst langt fra batteriet
+  const lamper = [];
+  for (let c = 0; c < o.farger; c++) {
+    const ønsket = Math.floor(o.lamper / o.farger) + (c < o.lamper % o.farger ? 1 : 0);
+    const blader = [];
+    for (let i = 0; i < n; i++) if (eier[i] === c && !batSet.has(i) && antall(maske[i]) === 1) blader.push(i);
+    blader.sort((a, b) => dist[b] - dist[a] + (r() - 0.5) * 3);
+    let valgt = 0;
+    for (const kravAvst of [2, 1]) {
+      for (const i of blader) {
+        if (valgt >= ønsket) break;
+        if (lamper.includes(i)) continue;
+        if (dist[i] < Math.min(2, kravAvst + 1) && o.w * o.h > 9) continue;
+        if (lamper.some(l => avst(l, i) < kravAvst)) continue;
+        lamper.push(i); valgt++;
+      }
+    }
+    if (valgt < ønsket && (forsøk < 90 || valgt === 0)) return null;
+  }
+
+  // lag bitene
+  const fliser = [];
+  for (let i = 0; i < n; i++) {
+    const f = { type: 'ledning', maske: maske[i], farge: eier[i], rot: 0, laast: false, gruppe: -1, lenke: -1 };
+    if (hinder[i]) { f.type = 'hinder'; f.pynt = Math.floor(r() * 4); f.maske = 0; }
+    else if (batSet.has(i)) f.type = 'batteri';
+    else if (lamper.includes(i)) f.type = 'lampe';
+    fliser.push(f);
+  }
+  const ledninger = () => fliser.map((f, i) => i).filter(i => fliser[i].type === 'ledning' && fliser[i].gruppe < 0 && fliser[i].lenke < 0);
+
+  // brytere: en bit som veksler mellom to veier
+  const bryterKand = ledninger().filter(i => antall(maske[i]) === 2);
+  const brytere = [];
+  for (let k = 0; k < o.brytere && bryterKand.length; k++) {
+    const i = bryterKand.splice(Math.floor(r() * bryterKand.length), 1)[0];
+    const sider = [1, 2, 4, 8].filter(b => maske[i] & b), andre = [1, 2, 4, 8].filter(b => !(maske[i] & b));
+    const felles = tilf(sider), alt = felles | tilf(andre);
+    const f = fliser[i]; f.type = 'bryter';
+    if (r() < 0.5) { f.states = [maske[i], alt]; f.sol = 0; } else { f.states = [alt, maske[i]]; f.sol = 1; }
+    f.st = f.sol; brytere.push(i);
+  }
+  brytere.forEach((i, k) => fliser[i].gruppe = o.bryterGrupper ? (k < 2 ? 0 : 1) : k);
+
+  // tannhjul: biter som snur seg sammen
+  for (let g = 0; g < o.lenker; g++) {
+    const kand = ledninger().filter(i => antall(maske[i]) >= 2 && antall(maske[i]) <= 3);
+    const ant = 2 + (r() < 0.5 ? 1 : 0);
+    if (kand.length < ant) break;
+    for (let k = 0; k < ant; k++) fliser[kand.splice(Math.floor(r() * kand.length), 1)[0]].lenke = g;
+  }
+
+  // noen biter sitter fast som hjelp
+  const vanlige = ledninger();
+  const antLaast = Math.round(vanlige.length * o.laast);
+  for (let k = 0; k < antLaast; k++) fliser[vanlige.splice(Math.floor(r() * vanlige.length), 1)[0]].laast = true;
+
+  const B = { W, H, fliser, bat, lamper, farger: o.farger, forelder, solDist: dist };
+
+  // vri alt tilfeldig – men sørg for at brettet ikke allerede er løst
+  for (let t = 0; t < 40; t++) {
+    let feil = 0, kan = 0;
+    for (const f of fliser) {
+      if ((f.type === 'ledning' && !f.laast && f.lenke < 0) || f.type === 'lampe') {
+        f.rot = Math.floor(r() * 4); kan++;
+        if (roter(f.maske, f.rot) !== f.maske) feil++;
+      }
+    }
+    for (let g = 0; g < o.lenker; g++) { const k = 1 + Math.floor(r() * 3); fliser.forEach(f => { if (f.lenke === g) f.rot = k; }); }
+    fliser.forEach(f => { if (f.type === 'bryter') f.st = 1 - f.sol; });
+    if (!analyser(B).løst && feil >= Math.max(1, Math.floor(kan * 0.5))) return B;
+  }
+  return null;
+}
+
+// ---------- Hvor går strømmen? ----------
+function eff(f) {
+  switch (f.type) {
+    case 'ledning': case 'lampe': return roter(f.maske, f.rot);
+    case 'bryter': return f.states[f.st];
+    case 'batteri': return f.maske;
+    default: return 0;
+  }
+}
+function koblet(B, m, i) {
+  const ut = [], x = i % B.W, y = (i / B.W) | 0;
+  for (let d = 0; d < 4; d++) {
+    const b = RETN[d].b; if (!(m[i] & b)) continue;
+    const nx = x + RETN[d].dx, ny = y + RETN[d].dy;
+    if (nx < 0 || ny < 0 || nx >= B.W || ny >= B.H) continue;
+    const j = ny * B.W + nx; if (m[j] & MOT[b]) ut.push(j);
+  }
+  return ut;
+}
+function analyser(B) {
+  const n = B.W * B.H, m = B.fliser.map(eff);
+  const farge = new Array(n).fill(-1), dist = new Array(n).fill(-1), komp = new Array(n).fill(-1);
+  let kort = false, kn = 0;
+  for (let s = 0; s < n; s++) {
+    if (!m[s] || komp[s] >= 0) continue;
+    const kø = [s], celler = [], fs = new Set(); komp[s] = kn;
+    while (kø.length) {
+      const i = kø.pop(); celler.push(i);
+      if (B.fliser[i].type === 'batteri') fs.add(B.fliser[i].farge);
+      for (const j of koblet(B, m, i)) if (komp[j] < 0) { komp[j] = kn; kø.push(j); }
+    }
+    const f = fs.size === 0 ? -1 : fs.size === 1 ? [...fs][0] : -2;   // -2 = kortslutning
+    if (f === -2) kort = true;
+    for (const i of celler) farge[i] = f;
+    kn++;
+  }
+  const kø = []; B.bat.forEach(b => { if (farge[b] >= 0) { dist[b] = 0; kø.push(b); } });
+  for (let h = 0; h < kø.length; h++) { const i = kø[h]; for (const j of koblet(B, m, i)) if (dist[j] < 0) { dist[j] = dist[i] + 1; kø.push(j); } }
+  const tent = B.lamper.map(l => farge[l] === B.fliser[l].farge);
+  const feilFarge = B.lamper.some(l => farge[l] >= 0 && farge[l] !== B.fliser[l].farge);
+  return { m, farge, dist, kort, tent, feilFarge, løst: tent.every(x => x) };
+}
+
+// ---------- Temaer ----------
+const TEMAER = [
+  { id:'sol', lys:true, navn:'Solskinn', ikon:'☀️', fx:'sol', bg:['#ffe29a','#ffa96b'], tekst:'#4a2a10', knapp:'rgba(255,255,255,.55)',
+    brett:'rgba(255,255,255,.5)', flis:'#fff6e4', kant:'#e8c79a', led:'#a8957f', ledKant:'#5a4636', pynt:['🌴','🐚','⛱️','🦀'], fest:['☀️','🍦','✨','🌟'],
+    intro:['Sola steker. Tenn lysene i strandkiosken.','Sommerkveld på stranda. Få lys i badehytta.','Is og solskinn, men lampa i boden er mørk.'],
+    vinn:['Strandkiosken lyser. Is til alle! 🍦','Badehytta er klar for sommerkveld.','Måkene skriker fornøyd.'] },
+  { id:'sirkus', navn:'Sirkus', ikon:'🎪', fx:'ballong', bg:['#8f6bff','#ff7bbf'], tekst:'#ffffff', knapp:'rgba(255,255,255,.22)',
+    brett:'rgba(30,10,60,.42)', flis:'#4b3592', kant:'#2b1d5c', led:'#a596d4', ledKant:'#1b1238', pynt:['🎈','🍭','🤹','🎠'], fest:['🎉','🎈','🎊','🍿'],
+    intro:['Sirkuset er i byen! Tenn lysene i manesjen.','Klovnen har rotet med ledningene igjen …','Elefanten tråkket på kabelen. Kan du fikse det?'],
+    vinn:['Manesjen lyser. Showet kan begynne! 🎪','Publikum jubler!','Klovnen tuter i nesa av glede.'] },
+  { id:'skog', lys:true, navn:'Skogen', ikon:'🌲', fx:'sommerfugl', bg:['#c4f2c6','#4fa874'], tekst:'#123a22', knapp:'rgba(255,255,255,.5)',
+    brett:'rgba(255,255,255,.42)', flis:'#eef8e8', kant:'#a8cfa0', led:'#97a895', ledKant:'#3d4f3c', pynt:['🌲','🍄','🌳','🌻'], fest:['🦋','🌸','🍃','✨'],
+    intro:['Stille i skogen. Gi lys til hytta ved vannet.','Fuglene synger, men hyttelampa er mørk.','Bekken klukker. Snart er det kveld i skogen.'],
+    vinn:['Hytta lyser varmt mellom trærne. 🌲','En elg kikker nysgjerrig på lyset.','Sommerfuglene danser rundt lampa.'] },
+  { id:'grotte', navn:'Skattegrotta', ikon:'💎', fx:'glitter', bg:['#4a3524','#120d09'], tekst:'#f6e3c4', knapp:'rgba(255,255,255,.14)',
+    brett:'rgba(0,0,0,.4)', flis:'#3a2c20', kant:'#20170f', led:'#8a7663', ledKant:'#0f0a06', pynt:['💎','🪨','🗝️','🕸️'], fest:['💎','🪙','👑','✨'],
+    intro:['Dypt i grotta ligger en skatt, men det er bekmørkt.','Hvor ble det av den gamle gruvelykta?','Det drypper fra taket. Noe glitrer der inne …'],
+    vinn:['Skatten glitrer i lyset! 💎','Gullet lyser opp hele grotta.','Du fant kongens krone!'] },
+  { id:'romantisk', lys:true, navn:'Kjærlighet', ikon:'💕', fx:'hjerter', bg:['#ffc6d6','#c46e9e'], tekst:'#5a1838', knapp:'rgba(255,255,255,.45)',
+    brett:'rgba(255,255,255,.42)', flis:'#fff0f4', kant:'#e4a8bf', led:'#b89aa6', ledKant:'#5e3346', pynt:['🌹','💌','🕯️','🌷'], fest:['💖','💕','🌹','✨'],
+    intro:['Bordet er dekket for to. Bare lysene mangler.','Måneskinn og roser. Tenn lyslenken i hagen.','En liten overraskelse til noen du er glad i.'],
+    vinn:['Romantisk stemning. Helt perfekt! 💕','Lysene glitrer som stjerner.','Noen smiler veldig bredt nå.'] },
+  { id:'storm', navn:'Stormnatt', ikon:'⛈️', fx:'regn', bg:['#56637a','#161b26'], tekst:'#e8eef7', knapp:'rgba(255,255,255,.15)',
+    brett:'rgba(0,0,0,.35)', flis:'#2f3949', kant:'#1a202b', led:'#8592a5', ledKant:'#0c1017', pynt:['🌊','⚓','🪨','🌀'], fest:['⚓','🌟','💡','✨'],
+    intro:['Storm over havet. Fyret må lyse for båtene!','Regnet pisker. Men inne skal det være lunt.','Lynet slo ut strømmen. Rolig nå, vi fikser det.'],
+    vinn:['Fyret lyser. Båtene finner hjem. ⚓','Stormen kan bare ule. Her er det lunt.','Kakao og levende lys. Nydelig.'] },
+  { id:'skrekk', navn:'Spøkelsesslottet', ikon:'👻', fx:'flaggermus', bg:['#3a2552','#0b0612'], tekst:'#e9dcff', knapp:'rgba(255,255,255,.14)',
+    brett:'rgba(0,0,0,.45)', flis:'#271a38', kant:'#140c1f', led:'#7b6b91', ledKant:'#07040b', pynt:['🕸️','🎃','👻','🦴'], fest:['👻','🎃','🦇','✨'],
+    intro:['Knirk … Slottet er mørkt. Tør du tenne lyset?','Noe rasler i hjørnet. Sikkert bare en mus …','Hu hei! Gresskarlyktene har sluknet.'],
+    vinn:['Spøkelsene flyktet fra lyset! 👻','Puh! Det var bare en vennlig flaggermus.','Selv skjelettet klapper. Klapre klapre.'] },
+  { id:'vinter', navn:'Julenatt', ikon:'❄️', fx:'sno', bg:['#2a4d7a','#0a172b'], tekst:'#eaf4ff', knapp:'rgba(255,255,255,.15)',
+    brett:'rgba(255,255,255,.1)', flis:'#1f3554', kant:'#122238', led:'#8aa0bd', ledKant:'#08111e', pynt:['🎄','⛄','🎁','🦌'], fest:['🎄','⭐','❄️','🎁'],
+    intro:['Julenatt. Tenn lysene på juletreet.','Snøen laver ned. Nissen trenger lys i verkstedet.','Kaldt og stille. Gjør det lunt i stua.'],
+    vinn:['Juletreet stråler! 🎄','Nissen takker for lyset.','Reinsdyrene finner veien.'] },
+  { id:'rom', navn:'Verdensrommet', ikon:'🚀', fx:'stjerner', bg:['#141447','#02020e'], tekst:'#e5e5ff', knapp:'rgba(255,255,255,.13)',
+    brett:'rgba(255,255,255,.06)', flis:'#1a1a40', kant:'#0c0c26', led:'#7a7ab0', ledKant:'#04040f', pynt:['🪐','🌑','☄️','🛰️'], fest:['🚀','⭐','🪐','✨'],
+    intro:['Romstasjonen har mistet strømmen. Koble den opp igjen!','Langt ute i rommet. Signallampa må blinke.','Astronauten vil lese før leggetid.'],
+    vinn:['Romstasjonen lyser. Hilsen til jorda! 🚀','Kontakt med bakkekontrollen!','Romvesenene vinker vennlig.'] },
+  { id:'hav', navn:'Havbunnen', ikon:'🐠', fx:'bobler', bg:['#29b6d6','#083759'], tekst:'#eafcff', knapp:'rgba(255,255,255,.18)',
+    brett:'rgba(0,30,60,.35)', flis:'#13486e', kant:'#0a2d47', led:'#78aecd', ledKant:'#04182a', pynt:['🐠','🐚','🪸','🐙'], fest:['🐠','🐡','🫧','✨'],
+    intro:['Under vann er det mørkt. Hjelp ubåten med lyset.','Fiskene vil se korallene i lys.','Blekkspruten har knyttet ledningene. Igjen.'],
+    vinn:['Havbunnen glitrer i alle farger! 🐠','Blekkspruten vinker med alle åtte.','Skilpadda nikker langsomt.'] },
+  { id:'host', lys:true, navn:'Høstkveld', ikon:'🍂', fx:'blader', bg:['#f9c27a','#a4552d'], tekst:'#3e1d08', knapp:'rgba(255,255,255,.42)',
+    brett:'rgba(255,255,255,.4)', flis:'#fff1df', kant:'#d9a57a', led:'#a98f78', ledKant:'#5b3a22', pynt:['🍄','🦔','🌰','🍁'], fest:['🍂','🍁','🍎','✨'],
+    intro:['Høstkveld. Tenn lykta på verandaen.','Bladene faller, og det blir tidlig mørkt.','Eplene er plukket. Nå trengs det lys i kjelleren.'],
+    vinn:['Lun høstkveld med lys i vinduet. 🍂','Pinnsvinet finner veien hjem.','Det dufter eplekake.'] },
+  { id:'nordlys', navn:'Nordlys', ikon:'🌌', fx:'nordlys', bg:['#123546','#04101a'], tekst:'#e3fff4', knapp:'rgba(255,255,255,.13)',
+    brett:'rgba(255,255,255,.06)', flis:'#122a36', kant:'#08161e', led:'#6f969e', ledKant:'#030a0e', pynt:['🏔️','🦉','🌲','🛖'], fest:['🌌','⭐','❄️','✨'],
+    intro:['Nordlyset danser. Tenn lyset i hytta på fjellet.','Stjerneklart og kaldt. Bare lampa mangler.','Helt stille på vidda. Bare deg og stjernene.'],
+    vinn:['Nordlys ute og varmt lys inne. 🌌','Ugla nikker fornøyd.','Fjellet sover trygt.'] },
+];
+const KF  = ['#ffd23f', '#3fd0ff', '#ff6ad5'];   // strømfarge per batteri
+const LYS = ['#ffe680', '#a6efff', '#ffb3ef'];   // lampelys
+const GRUPPEF = ['#b48cff', '#6dff9a', '#ffa04d'];
+const LENKEF  = ['#ff8f5a', '#5affd0'];
+
+// ---------- Lagring ----------
+const NØKKEL = 'tennlampen-v1';
+let S = { frø: Math.floor(Math.random() * 1e9), nivå: 1, maks: 1, variant: 0, lyd: true, hjelpVist: false };
+let lagretBrett = null;
+try { const l = JSON.parse(localStorage.getItem(NØKKEL)); if (l && l.frø) { Object.assign(S, l.S || {}); lagretBrett = l.brett || null; } } catch (e) {}
+function lagre() {
+  try {
+    localStorage.setItem(NØKKEL, JSON.stringify({ frø: 1, S, brett: B ? {
+      nivå: S.nivå, variant: S.variant, trekk, hintAnt, ferdig,
+      rot: B.fliser.map(f => ((f.rot % 4) + 4) % 4), st: B.fliser.map(f => f.st | 0), laast: B.fliser.map(f => f.laast ? 1 : 0)
+    } : null }));
+  } catch (e) {}
+}
+
+function temaFor(L) {
+  const runde = Math.floor((L - 1) / TEMAER.length);
+  const r = lagRng(hash(S.frø, 'tema', runde));
+  const rekke = TEMAER.map((t, i) => i);
+  for (let i = rekke.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [rekke[i], rekke[j]] = [rekke[j], rekke[i]]; }
+  return TEMAER[rekke[(L - 1) % TEMAER.length]];
+}
+
+// ---------- Lyd ----------
+let lydCtx = null;
+function lc() {
+  if (!lydCtx) { try { lydCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (lydCtx.state === 'suspended') lydCtx.resume();
+  return lydCtx;
+}
+function tone(frekv, lengde, type = 'sine', vol = 0.06, start = 0, til = null) {
+  if (!S.lyd) return; const a = lc(); if (!a) return;
+  const t = a.currentTime + start, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(frekv, t); if (til) o.frequency.exponentialRampToValueAtTime(til, t + lengde);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + lengde);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + lengde + 0.05);
+}
+function sus(lengde, vol, frekv) {
+  if (!S.lyd) return; const a = lc(); if (!a) return;
+  const buf = a.createBuffer(1, Math.floor(a.sampleRate * lengde), a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < 0.3 ? 1 : 0.2);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = buf; f.type = 'bandpass'; f.frequency.value = frekv; f.Q.value = 1.2;
+  g.gain.setValueAtTime(vol, a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + lengde);
+  s.connect(f).connect(g).connect(a.destination); s.start();
+}
+const LYD = {
+  klikk: () => tone(480 + Math.random() * 90, 0.07, 'triangle', 0.05),
+  fast: () => tone(180, 0.06, 'square', 0.025),
+  bryter: () => { tone(320, 0.04, 'square', 0.03); tone(470, 0.05, 'square', 0.03, 0.04); },
+  zap: () => sus(0.12, 0.035, 2600),
+  pling: k => { const f = [784, 988, 1175, 1319, 1568][k % 5]; tone(f, 0.6, 'sine', 0.07); tone(f * 2, 0.35, 'sine', 0.02); },
+  kort: () => sus(0.25, 0.03, 1200),
+  seier: () => [523, 659, 784, 1047, 1319].forEach((f, i) => { tone(f, 0.5, 'sine', 0.06, i * 0.11); tone(f / 2, 0.5, 'triangle', 0.02, i * 0.11); }),
+};
+
+// ---------- Spilltilstand ----------
+let B = null, A = null, tema = TEMAER[0];
+let påTid = [], vis = [], lampeVist = [], blink = [], vrikk = [];
+let trekk = 0, hintAnt = 0, ferdig = false, vinnTid = Infinity, vinnVist = false;
+let gnister = [], ringer = [], festPart = [];
+const $ = id => document.getElementById(id);
+
+function startNivå(L, variant, gjenopprett) {
+  S.nivå = L; S.variant = variant; S.maks = Math.max(S.maks, L);
+  B = lagBrett(L, hash(S.frø, variant));
+  tema = temaFor(L);
+  trekk = 0; hintAnt = 0; ferdig = false; vinnTid = Infinity; vinnVist = false;
+  if (gjenopprett && gjenopprett.rot && gjenopprett.rot.length === B.fliser.length) {
+    B.fliser.forEach((f, i) => { f.rot = gjenopprett.rot[i]; f.st = gjenopprett.st[i]; f.laast = !!gjenopprett.laast[i]; });
+    trekk = gjenopprett.trekk || 0; hintAnt = gjenopprett.hintAnt || 0;
+  }
+  const n = B.fliser.length;
+  påTid = new Array(n).fill(Infinity); vis = B.fliser.map(f => f.rot * Math.PI / 2);
+  lampeVist = B.lamper.map(() => false); blink = new Array(n).fill(-1e9); vrikk = new Array(n).fill(-1e9);
+  gnister = []; ringer = []; festPart = [];
+  A = null; oppdater(new Set(), 500);
+  brukTema();
+  visMelding();
+  $('vinn').classList.add('skjult');
+  tilpass(); oppdaterKnapper(); lagre();
+}
+
+function brukTema() {
+  document.body.style.background = `linear-gradient(170deg, ${tema.bg[0]}, ${tema.bg[1]})`;
+  document.documentElement.style.setProperty('--tekst', tema.tekst);
+  document.documentElement.style.setProperty('--knapp', tema.knapp);
+  document.querySelector('meta[name=theme-color]').content = tema.bg[1];
+  const o = B.oppsett;
+  $('nivaa').textContent = 'Nivå ' + S.nivå;
+  $('tema').textContent = (o.pause ? 'Pustepause 😌 · ' : '') + tema.ikon + ' ' + tema.navn;
+  startHimmel();
+}
+
+function visMelding() {
+  const L = S.nivå, o = B.oppsett, før = L > 1 ? oppsett(L - 1) : null;
+  const r = lagRng(hash(S.frø, L, S.variant, 'tekst'));
+  let t = tema.intro[Math.floor(r() * tema.intro.length)];
+  if (L === 1) t = 'Trykk på bitene for å snu dem. Få strømmen fra 🔋 til 💡.';
+  else if (o.brytere && før && !før.brytere) t = 'Nytt: 🎚️ brytere! Trykk på en bryter for å skifte vei.';
+  else if (o.farger > 1 && før && før.farger === 1) t = 'Nytt: to batterier! Hver lampe vil ha sin egen farge, og kretsene må ikke røre hverandre.';
+  else if (o.bryterGrupper && før && !før.bryterGrupper) t = 'Nytt: brytere med samme farge skifter sammen.';
+  else if (o.lenker && før && !før.lenker) t = 'Nytt: ⚙️ tannhjul! Biter med tannhjul i samme farge snur seg sammen.';
+  else if (o.farger === 3 && før && før.farger < 3) t = 'Tre batterier denne gangen. Ta det med ro.';
+  $('melding').textContent = t;
+}
+
+function oppdaterKnapper() {
+  $('tilbake3').disabled = S.nivå <= 1;
+  $('tilbake1').disabled = S.nivå <= 1;
+  $('frem1').disabled = S.nivå >= S.maks;
+  $('hintKnapp').disabled = ferdig;
+  visStatus();
+}
+
+function visStatus() {
+  if (!A) return;
+  const tente = A.tent.filter(x => x).length, tot = A.tent.length;
+  const st = $('status');
+  if (ferdig && vinnVist) {
+    st.innerHTML = `✨ Alle ${tot} lamper lyser &nbsp;<button id="stNeste">Neste nivå ▶</button>`;
+    $('stNeste').onclick = nesteNivå;
+    return;
+  }
+  let t = `💡 ${tente} av ${tot} lamper tent · ${trekk} trekk`;
+  if (A.kort) t = '⚡ Kortslutning! To strømkretser rører hverandre.';
+  else if (A.feilFarge) t = `💡 ${tente} av ${tot} · En lampe har fått feil farge på strømmen.`;
+  st.textContent = t;
+}
+
+// ---------- Trykk på en bit ----------
+function trykk(i) {
+  if (ferdig || i < 0) return;
+  const f = B.fliser[i], nå = performance.now();
+  ringer.push({ i, t: nå });
+  if (f.type === 'hinder' || f.type === 'batteri' || f.laast) { vrikk[i] = nå; LYD.fast(); return; }
+  const endret = new Set();
+  if (f.type === 'bryter') {
+    B.fliser.forEach((g, j) => { if (g.type === 'bryter' && g.gruppe === f.gruppe) { g.st = 1 - g.st; endret.add(j); blink[j] = nå; } });
+    LYD.bryter();
+  } else if (f.lenke >= 0) {
+    B.fliser.forEach((g, j) => { if (g.lenke === f.lenke) { g.rot++; endret.add(j); } });
+    LYD.klikk();
+  } else { f.rot++; endret.add(i); LYD.klikk(); }
+  trekk++;
+  oppdater(endret, 150);
+  lagre();
+}
+
+function oppdater(endret, forsink) {
+  const gml = A; A = analyser(B);
+  const nå = performance.now(), n = B.fliser.length, d = new Array(n).fill(-1), kø = [];
+  for (let i = 0; i < n; i++) {
+    if (A.farge[i] < 0) { påTid[i] = Infinity; continue; }
+    if (gml && gml.farge[i] === A.farge[i] && påTid[i] < Infinity && !endret.has(i)) { d[i] = 0; kø.push(i); }
+  }
+  for (const b of B.bat) if (A.farge[b] >= 0 && d[b] < 0) { d[b] = 0; påTid[b] = nå + (gml ? forsink : 300); kø.push(b); }
+  for (let h = 0; h < kø.length; h++) {
+    const i = kø[h];
+    for (const j of koblet(B, A.m, i)) if (d[j] < 0 && A.farge[j] >= 0) {
+      d[j] = d[i] + 1;
+      påTid[j] = Math.max(påTid[i], nå + (endret.has(j) ? forsink : 0)) + 55;
+      kø.push(j);
+    }
+  }
+  if (gml && A.kort && !gml.kort) LYD.kort();
+  if (A.løst && !ferdig) {
+    ferdig = true;
+    vinnTid = Math.max(...B.lamper.map(l => påTid[l])) + 1100;
+  }
+  oppdaterKnapper();
+}
+
+// ---------- Hint ----------
+function gaHint() {
+  if (ferdig) return;
+  const erFeil = i => { const f = B.fliser[i];
+    if (f.type === 'ledning' || f.type === 'lampe') return roter(f.maske, f.rot) !== f.maske;
+    if (f.type === 'bryter') return f.st !== f.sol; return false; };
+  const sti = new Set();
+  for (const l of B.lamper) { let i = l; while (i >= 0) { sti.add(i); i = B.forelder[i]; } }
+  let kand = [...sti].filter(erFeil).sort((a, b) => B.solDist[a] - B.solDist[b]);
+  if (!kand.length) kand = B.fliser.map((f, i) => i).filter(i => A.farge[i] === -2 && erFeil(i));
+  if (!kand.length) kand = B.fliser.map((f, i) => i).filter(erFeil);
+  if (!kand.length) return;
+  const i = kand[0], f = B.fliser[i], nå = performance.now(), endret = new Set();
+  if (f.type === 'bryter') {
+    B.fliser.forEach((g, j) => { if (g.type === 'bryter' && g.gruppe === f.gruppe) { g.st = 1 - g.st; endret.add(j); blink[j] = nå; } });
+  } else if (f.lenke >= 0) {
+    const k = (4 - ((f.rot % 4) + 4) % 4) % 4;
+    B.fliser.forEach((g, j) => { if (g.lenke === f.lenke) { g.rot += k; endret.add(j); blink[j] = nå; } });
+  } else {
+    let k = 1; while (roter(f.maske, f.rot + k) !== f.maske) k++;
+    f.rot += k; f.laast = true; endret.add(i); blink[i] = nå;
+  }
+  hintAnt++;
+  tone(660, 0.25, 'sine', 0.05); tone(990, 0.3, 'sine', 0.03, 0.08);
+  oppdater(endret, 260); lagre();
+}
+
+// ---------- Navigasjon ----------
+function gåTil(L) { startNivå(Math.max(1, L), 0); }
+function nesteNivå() { S.maks = Math.max(S.maks, S.nivå + 1); startNivå(S.nivå + 1, 0); }
+$('tilbake3').onclick = () => gåTil(S.nivå - 3);
+$('tilbake1').onclick = () => gåTil(S.nivå - 1);
+$('frem1').onclick = () => { if (S.nivå < S.maks) gåTil(S.nivå + 1); };
+$('nyttBrett').onclick = () => startNivå(S.nivå, S.variant + 1);
+$('hintKnapp').onclick = gaHint;
+$('neste').onclick = nesteNivå;
+$('enTil').onclick = () => startNivå(S.nivå, S.variant + 1);
+$('seBrett').onclick = () => { $('vinn').classList.add('skjult'); visStatus(); };
+$('menyKnapp').onclick = åpneMeny;
+$('mLukk').onclick = () => $('meny').classList.add('skjult');
+$('mLyd').onclick = () => { S.lyd = !S.lyd; $('mLyd').textContent = S.lyd ? '🔊 Lyd: på' : '🔈 Lyd: av'; lagre(); };
+$('mHjelp').onclick = () => { $('meny').classList.add('skjult'); $('hjelp').classList.remove('skjult'); };
+$('hjelpLukk').onclick = () => { $('hjelp').classList.add('skjult'); S.hjelpVist = true; lagre(); };
+$('mNyFra1').onclick = () => { S.frø = Math.floor(Math.random() * 1e9); S.maks = 1; $('meny').classList.add('skjult'); startNivå(1, 0); };
+$('mNyHer').onclick = () => { S.frø = Math.floor(Math.random() * 1e9); $('meny').classList.add('skjult'); startNivå(S.nivå, 0); };
+function åpneMeny() {
+  $('mLyd').textContent = S.lyd ? '🔊 Lyd: på' : '🔈 Lyd: av';
+  $('mHerNr').textContent = S.nivå;
+  const liste = $('nivaaListe'); liste.innerHTML = '';
+  for (let L = 1; L <= S.maks; L++) {
+    const b = document.createElement('button');
+    b.textContent = L + ' ' + temaFor(L).ikon; if (L === S.nivå) b.className = 'her';
+    b.onclick = () => { $('meny').classList.add('skjult'); gåTil(L); };
+    liste.appendChild(b);
+  }
+  $('meny').classList.remove('skjult');
+  setTimeout(() => { const h = liste.querySelector('.her'); if (h) h.scrollIntoView({ block: 'nearest' }); }, 50);
+}
+
+function visVinn() {
+  vinnVist = true;
+  const r = lagRng(hash(S.frø, S.nivå, S.variant, 'vinn'));
+  $('vinnIkon').textContent = tema.fest[0] + '💡';
+  $('vinnTittel').textContent = ['Lyset er tent!', 'Det lyser!', 'Strålende!', 'Flott jobbet!', 'Klikk, og så var det lys!'][Math.floor(r() * 5)];
+  $('vinnTekst').textContent = tema.vinn[Math.floor(r() * tema.vinn.length)];
+  $('vinnStat').textContent = `Nivå ${S.nivå} · ${trekk} trekk` + (hintAnt ? ` · ${hintAnt} hint` : ' · uten hint');
+  $('vinn').classList.remove('skjult');
+  LYD.seier();
+  // fest: symboler fra temaet spretter ut fra lampene
+  const rk = $('brett').getBoundingClientRect();
+  for (const l of B.lamper) {
+    const [cx, cy] = midt(l);
+    for (let k = 0; k < 14; k++) {
+      const v = Math.random() * Math.PI * 2, s = 2 + Math.random() * 5;
+      festPart.push({ x: rk.left + cx, y: rk.top + cy, vx: Math.cos(v) * s, vy: Math.sin(v) * s - 3,
+        e: tema.fest[Math.floor(Math.random() * tema.fest.length)], liv: 1, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.2, str: 18 + Math.random() * 18 });
+    }
+  }
+  visStatus(); lagre();
+}
+
+// ---------- Tegning av brettet ----------
+const bc = $('brett'), bx = bc.getContext('2d');
+let celle = 60, pad = 10, cssW = 0, cssH = 0, dpr = 1;
+function tilpass() {
+  if (!B) return;
+  const boks = $('brettboks'), bw = boks.clientWidth, bh = boks.clientHeight;
+  celle = Math.max(26, Math.min(110, Math.floor(Math.min((bw - 12) / (B.W + 0.3), (bh - 12) / (B.H + 0.3)))));
+  pad = Math.round(celle * 0.15);
+  cssW = B.W * celle + pad * 2; cssH = B.H * celle + pad * 2;
+  dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  bc.style.width = cssW + 'px'; bc.style.height = cssH + 'px';
+  bc.width = Math.round(cssW * dpr); bc.height = Math.round(cssH * dpr);
+}
+function midt(i) { return [pad + (i % B.W + 0.5) * celle, pad + (Math.floor(i / B.W) + 0.5) * celle]; }
+function rundRekt(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+bc.addEventListener('pointerdown', e => {
+  lc();
+  const rk = bc.getBoundingClientRect();
+  const x = Math.floor((e.clientX - rk.left - pad) / celle), y = Math.floor((e.clientY - rk.top - pad) / celle);
+  if (x < 0 || y < 0 || x >= B.W || y >= B.H) return;
+  e.preventDefault(); trykk(y * B.W + x);
+});
+
+function påNå(i, nå) { return nå >= påTid[i] && A.farge[i] >= 0; }
+
+function tegnBrett(t) {
+  const c = celle, nå = t;
+  bx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  bx.clearRect(0, 0, cssW, cssH);
+  rundRekt(bx, 0, 0, cssW, cssH, c * 0.28); bx.fillStyle = tema.brett; bx.fill();
+
+  // 1) plater
+  const g = Math.max(1.5, c * 0.035);
+  for (let i = 0; i < B.fliser.length; i++) {
+    const f = B.fliser[i]; if (f.type === 'hinder') continue;
+    let [cx, cy] = midt(i);
+    const v = nå - vrikk[i]; if (v < 300) cx += Math.sin(v * 0.06) * c * 0.04 * (1 - v / 300);
+    const x0 = cx - c / 2 + g, y0 = cy - c / 2 + g, s = c - 2 * g;
+    rundRekt(bx, x0, y0 + c * 0.03, s, s, c * 0.16); bx.fillStyle = tema.kant; bx.fill();
+    rundRekt(bx, x0, y0, s, s, c * 0.16); bx.fillStyle = tema.flis; bx.fill();
+    if (f.type === 'bryter') { bx.fillStyle = GRUPPEF[f.gruppe % 3] + '38'; bx.fill(); }
+    if (f.lenke >= 0) { bx.fillStyle = LENKEF[f.lenke % 2] + '30'; bx.fill(); }
+    const bl = nå - blink[i];
+    if (bl < 1200) { bx.fillStyle = `rgba(255,230,120,${0.55 * (1 - bl / 1200)})`; bx.fill(); }
+    if (f.laast) {
+      bx.fillStyle = tema.kant;
+      for (const [ox, oy] of [[1,1],[-1,1],[1,-1],[-1,-1]]) {
+        const sx = cx + ox * c * 0.36, sy = cy + oy * c * 0.36;
+        bx.beginPath(); bx.arc(sx, sy, c * 0.045, 0, 7); bx.fill();
+        bx.strokeStyle = tema.flis; bx.lineWidth = c * 0.015; bx.beginPath(); bx.moveTo(sx - c * 0.03, sy); bx.lineTo(sx + c * 0.03, sy); bx.stroke();
+      }
+    }
+  }
+  // 2) pynt (hindre)
+  bx.textAlign = 'center'; bx.textBaseline = 'middle';
+  bx.font = `${Math.round(c * 0.58)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  for (let i = 0; i < B.fliser.length; i++) {
+    const f = B.fliser[i]; if (f.type !== 'hinder') continue;
+    const [cx, cy] = midt(i);
+    bx.globalAlpha = 0.9; bx.fillText(tema.pynt[f.pynt % tema.pynt.length], cx, cy + Math.sin(nå * 0.0015 + i) * c * 0.03); bx.globalAlpha = 1;
+  }
+  // 3) ledninger
+  for (let i = 0; i < B.fliser.length; i++) if (B.fliser[i].type !== 'hinder') tegnLedning(i, nå);
+  // 4) lys fra lampene
+  bx.globalCompositeOperation = tema.lys ? 'source-over' : 'lighter';
+  B.lamper.forEach((l, k) => {
+    if (!påNå(l, nå)) return;
+    const [gx, gy] = glassPunkt(l), e = nå - påTid[l];
+    let s = e < 380 ? (Math.sin(e * 0.08) > -0.2 ? 0.9 : 0.25) : 0.82 + 0.12 * Math.sin(nå * 0.0025 + k * 2);
+    if (ferdig) s *= 1 + 0.25 * Math.sin(nå * 0.006 + k);
+    const rr = c * 1.5, gr = bx.createRadialGradient(gx, gy, 0, gx, gy, rr);
+    const col = LYS[B.fliser[l].farge];
+    gr.addColorStop(0, col + 'cc'); gr.addColorStop(0.25, col + '55'); gr.addColorStop(1, col + '00');
+    bx.globalAlpha = Math.min(1, s) * (tema.lys ? 0.75 : 1); bx.fillStyle = gr; bx.beginPath(); bx.arc(gx, gy, rr, 0, 7); bx.fill();
+  });
+  bx.globalAlpha = 1; bx.globalCompositeOperation = 'source-over';
+  // 5) batterier, lamper, brytere, tannhjul
+  for (let i = 0; i < B.fliser.length; i++) {
+    const f = B.fliser[i];
+    if (f.type === 'batteri') tegnBatteri(i, nå);
+    else if (f.type === 'lampe') tegnLampe(i, nå);
+    else if (f.type === 'bryter') tegnBryter(i, nå);
+    if (f.lenke >= 0) {
+      const [cx, cy] = midt(i);
+      bx.font = `bold ${Math.round(c * 0.3)}px sans-serif`; bx.fillStyle = LENKEF[f.lenke % 2];
+      bx.save(); bx.translate(cx + c * 0.3, cy - c * 0.3); bx.rotate(vis[i]); bx.fillText('⚙', 0, 0); bx.restore();
+    }
+  }
+  bx.globalCompositeOperation = 'lighter';
+  bx.globalAlpha = 1;
+  // gnister
+  for (const p of gnister) {
+    bx.fillStyle = p.f; bx.globalAlpha = Math.max(0, p.liv);
+    bx.beginPath(); bx.arc(p.x, p.y, p.r * (0.5 + p.liv * 0.5), 0, 7); bx.fill();
+  }
+  bx.globalAlpha = 1; bx.globalCompositeOperation = 'source-over';
+  // trykk-ringer
+  ringer = ringer.filter(r => nå - r.t < 400);
+  for (const r of ringer) {
+    const [cx, cy] = midt(r.i), e = (nå - r.t) / 400;
+    bx.strokeStyle = `rgba(255,255,255,${0.5 * (1 - e)})`; bx.lineWidth = c * 0.04;
+    bx.beginPath(); bx.arc(cx, cy, c * (0.2 + 0.35 * e), 0, 7); bx.stroke();
+  }
+}
+
+function sideTilkoblet(i, dEff) {
+  const x = i % B.W + RETN[dEff].dx, y = Math.floor(i / B.W) + RETN[dEff].dy;
+  if (x < 0 || y < 0 || x >= B.W || y >= B.H) return false;
+  return !!(A.m[y * B.W + x] & MOT[RETN[dEff].b]);
+}
+
+function tegnLedning(i, nå) {
+  const f = B.fliser[i], c = celle, [cx, cy] = midt(i);
+  const roterbar = f.type === 'ledning' || f.type === 'lampe';
+  const lokal = f.type === 'bryter' ? f.states[f.st] : f.maske;
+  const vinkel = roterbar ? vis[i] : 0;
+  const ferdigSnudd = !roterbar || Math.abs(vis[i] - f.rot * Math.PI / 2) < 0.02;
+  const rotK = roterbar ? f.rot : 0;
+  const på = påNå(i, nå) ? A.farge[i] : -1;
+  const kort = A.farge[i] === -2;
+  const bw = c * 0.15;
+  const seg = [];
+  for (let d = 0; d < 4; d++) if (lokal & RETN[d].b) {
+    const dEff = (d + rotK) % 4;
+    const kob = ferdigSnudd && sideTilkoblet(i, dEff);
+    const len = kob ? c * 0.5 : c * 0.4;
+    let inn = false;
+    if (på >= 0 && kob) {
+      const x = i % B.W + RETN[dEff].dx, y = Math.floor(i / B.W) + RETN[dEff].dy, j = y * B.W + x;
+      inn = A.dist[j] >= 0 && A.dist[j] < A.dist[i];
+    }
+    seg.push({ ex: RETN[d].dx * len, ey: RETN[d].dy * len, kob, inn });
+  }
+  bx.save(); bx.translate(cx, cy); bx.rotate(vinkel); bx.lineCap = 'round';
+  const strek = (farge, lw) => {
+    bx.strokeStyle = farge; bx.lineWidth = lw;
+    for (const s of seg) { bx.beginPath(); bx.moveTo(0, 0); bx.lineTo(s.ex, s.ey); bx.stroke(); }
+    if (seg.length !== 2 || (seg[0].ex !== -seg[1].ex || seg[0].ey !== -seg[1].ey)) { bx.fillStyle = farge; bx.beginPath(); bx.arc(0, 0, lw * 0.62, 0, 7); bx.fill(); }
+  };
+  strek(tema.ledKant, bw + c * 0.07);
+  let farge = tema.led;
+  if (på >= 0) farge = KF[på];
+  else if (kort) farge = Math.sin(nå * 0.025 + i) > 0 ? '#ff7a6b' : tema.led;
+  strek(farge, bw);
+  if (på >= 0) {
+    strek('rgba(255,255,255,0.55)', bw * 0.32);
+    // strømmen som renner
+    bx.setLineDash([c * 0.1, c * 0.2]); bx.lineDashOffset = -(nå / 1000) * c * 0.9;
+    bx.strokeStyle = 'rgba(255,255,255,0.95)'; bx.lineWidth = bw * 0.28;
+    for (const s of seg) { bx.beginPath(); if (s.inn) { bx.moveTo(s.ex, s.ey); bx.lineTo(0, 0); } else { bx.moveTo(0, 0); bx.lineTo(s.ex, s.ey); } bx.stroke(); }
+    bx.setLineDash([]);
+  }
+  // åpne ender får en liten plugg
+  for (const s of seg) if (!s.kob) { bx.fillStyle = tema.ledKant; bx.beginPath(); bx.arc(s.ex, s.ey, bw * 0.55, 0, 7); bx.fill(); }
+  bx.restore();
+}
+
+const LAMPEVINKEL = [Math.PI, -Math.PI / 2, 0, Math.PI / 2];   // så sokkelen peker mot ledningen
+function lampeVinkel(i) { const f = B.fliser[i]; const d0 = [1, 2, 4, 8].indexOf(f.maske); return vis[i] + LAMPEVINKEL[d0]; }
+function glassPunkt(i) { const [cx, cy] = midt(i), v = lampeVinkel(i), o = -celle * 0.08; return [cx - Math.sin(v) * o, cy + Math.cos(v) * o]; }
+
+function tegnLampe(i, nå) {
+  const f = B.fliser[i], c = celle, [cx, cy] = midt(i), på = påNå(i, nå);
+  const e = nå - påTid[i];
+  const lyser = på && (e > 380 || Math.sin(e * 0.08) > -0.2);
+  bx.save(); bx.translate(cx, cy); bx.rotate(lampeVinkel(i));
+  // sokkel
+  bx.fillStyle = '#9aa1ab'; rundRekt(bx, -c * 0.12, c * 0.05, c * 0.24, c * 0.17, c * 0.04); bx.fill();
+  bx.strokeStyle = '#6b727c'; bx.lineWidth = c * 0.02;
+  for (let k = 1; k < 3; k++) { bx.beginPath(); bx.moveTo(-c * 0.12, c * (0.05 + k * 0.055)); bx.lineTo(c * 0.12, c * (0.05 + k * 0.055)); bx.stroke(); }
+  // glass
+  const r = c * 0.22, gy = -c * 0.1;
+  bx.beginPath(); bx.arc(0, gy, r, 0, 7);
+  if (lyser) {
+    const gr = bx.createRadialGradient(0, gy, 0, 0, gy, r);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.6, LYS[f.farge]); gr.addColorStop(1, KF[f.farge]);
+    bx.fillStyle = gr;
+  } else bx.fillStyle = B.farger > 1 ? KF[f.farge] + '55' : 'rgba(225,230,240,0.9)';
+  bx.fill();
+  bx.strokeStyle = lyser ? KF[f.farge] : (B.farger > 1 ? KF[f.farge] : '#8c939e'); bx.lineWidth = c * 0.03; bx.stroke();
+  if (!lyser) { bx.fillStyle = 'rgba(255,255,255,0.7)'; bx.beginPath(); bx.arc(-r * 0.35, gy - r * 0.35, r * 0.2, 0, 7); bx.fill(); }
+  // glødetråd
+  bx.strokeStyle = lyser ? '#fff8d0' : '#7a7f88'; bx.lineWidth = c * 0.022; bx.beginPath();
+  bx.moveTo(-r * 0.35, c * 0.05); bx.lineTo(-r * 0.25, gy); bx.lineTo(-r * 0.08, gy - r * 0.2); bx.lineTo(r * 0.08, gy); bx.lineTo(r * 0.25, gy - r * 0.2); bx.lineTo(r * 0.35, c * 0.05); bx.stroke();
+  bx.restore();
+}
+
+function tegnBatteri(i, nå) {
+  const f = B.fliser[i], c = celle, [cx, cy] = midt(i), på = påNå(i, nå);
+  const w = c * 0.62, h = c * 0.36, x = cx - w / 2, y = cy - h / 2;
+  if (på) { bx.fillStyle = KF[f.farge] + '40'; rundRekt(bx, x - c * 0.05, y - c * 0.05, w + c * 0.1, h + c * 0.1, c * 0.12); bx.fill(); }
+  bx.fillStyle = '#2b2f3a'; rundRekt(bx, x, y, w, h, c * 0.07); bx.fill();
+  bx.fillStyle = KF[f.farge]; rundRekt(bx, x + w * 0.62, y, w * 0.38, h, c * 0.07); bx.fill();
+  bx.fillStyle = '#c9ced6'; rundRekt(bx, x + w, cy - h * 0.2, c * 0.05, h * 0.4, c * 0.02); bx.fill();
+  bx.fillStyle = KF[f.farge]; bx.font = `bold ${Math.round(c * 0.24)}px sans-serif`;
+  const puls = på ? 1 + 0.08 * Math.sin(nå * 0.008) : 1;
+  bx.save(); bx.translate(x + w * 0.3, cy); bx.scale(puls, puls); bx.fillText('⚡', 0, c * 0.01); bx.restore();
+  bx.fillStyle = '#2b2f3a'; bx.font = `bold ${Math.round(c * 0.2)}px sans-serif`; bx.fillText('+', x + w * 0.81, cy + c * 0.01);
+}
+
+function tegnBryter(i, nå) {
+  const f = B.fliser[i], c = celle, [cx, cy] = midt(i);
+  const felles = f.states[0] & f.states[1], aktiv = f.states[f.st] & ~felles, annen = f.states[1 - f.st] & ~felles;
+  const dA = [1, 2, 4, 8].indexOf(aktiv), dB = [1, 2, 4, 8].indexOf(annen);
+  bx.save(); bx.translate(cx, cy);
+  // den andre veien vises svakt
+  bx.setLineDash([c * 0.06, c * 0.07]); bx.strokeStyle = tema.led; bx.globalAlpha = 0.55; bx.lineWidth = c * 0.06; bx.lineCap = 'round';
+  bx.beginPath(); bx.moveTo(0, 0); bx.lineTo(RETN[dB].dx * c * 0.4, RETN[dB].dy * c * 0.4); bx.stroke();
+  bx.setLineDash([]); bx.globalAlpha = 1;
+  // spak
+  bx.fillStyle = '#d9dde4'; bx.strokeStyle = '#555b66'; bx.lineWidth = c * 0.025;
+  bx.beginPath(); bx.arc(0, 0, c * 0.13, 0, 7); bx.fill(); bx.stroke();
+  const hx = RETN[dA].dx * c * 0.27, hy = RETN[dA].dy * c * 0.27;
+  bx.strokeStyle = '#eef0f4'; bx.lineWidth = c * 0.07; bx.beginPath(); bx.moveTo(0, 0); bx.lineTo(hx, hy); bx.stroke();
+  bx.fillStyle = GRUPPEF[f.gruppe % 3]; bx.strokeStyle = '#333'; bx.lineWidth = c * 0.02;
+  bx.beginPath(); bx.arc(hx, hy, c * 0.08, 0, 7); bx.fill(); bx.stroke();
+  bx.restore();
+}
+
+// ---------- Bakgrunn med vær og stemning ----------
+const hc = $('himmel'), hx = hc.getContext('2d');
+let hw = 0, hh = 0, hpart = [], lyn = 0, nesteLyn = 0;
+function tilpassHimmel() { const d = Math.min(2, window.devicePixelRatio || 1); hw = innerWidth; hh = innerHeight; hc.width = hw * d; hc.height = hh * d; hx.setTransform(d, 0, 0, d, 0, 0); }
+function startHimmel() {
+  hpart = []; const fx = tema.fx, R = Math.random;
+  const ant = { sol: 30, ballong: 14, sommerfugl: 10, glitter: 50, hjerter: 14, regn: 90, flaggermus: 6, sno: 70, stjerner: 110, bobler: 30, blader: 16, nordlys: 70 }[fx] || 20;
+  for (let k = 0; k < ant; k++) hpart.push({ x: R() * hw, y: R() * hh, s: R(), v: R(), f: R() * 6.28, rot: R() * 6.28 });
+  nesteLyn = performance.now() + 6000 + R() * 8000;
+}
+const EMOJIFONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+function tegnHimmel(t, dt) {
+  hx.clearRect(0, 0, hw, hh);
+  const fx = tema.fx, k = dt / 16;
+  hx.textAlign = 'center'; hx.textBaseline = 'middle';
+  if (fx === 'sol') {
+    const sx = hw * 0.85, sy = hh * 0.07;
+    hx.save(); hx.translate(sx, sy); hx.rotate(t * 0.00008);
+    hx.fillStyle = 'rgba(255,255,255,0.13)';
+    for (let r = 0; r < 12; r++) { hx.rotate(Math.PI / 6); hx.beginPath(); hx.moveTo(0, 0); hx.lineTo(-30, Math.max(hw, hh)); hx.lineTo(30, Math.max(hw, hh)); hx.fill(); }
+    hx.restore();
+    const g = hx.createRadialGradient(sx, sy, 0, sx, sy, 140); g.addColorStop(0, 'rgba(255,255,230,.95)'); g.addColorStop(0.3, 'rgba(255,240,150,.6)'); g.addColorStop(1, 'rgba(255,220,120,0)');
+    hx.fillStyle = g; hx.beginPath(); hx.arc(sx, sy, 140, 0, 7); hx.fill();
+    for (const p of hpart) { p.y -= 0.15 * k * (0.5 + p.v); p.x += Math.sin(t * 0.0005 + p.f) * 0.2; if (p.y < -5) p.y = hh + 5;
+      hx.fillStyle = `rgba(255,255,255,${0.25 + 0.3 * p.s})`; hx.beginPath(); hx.arc(p.x, p.y, 1 + p.s * 2, 0, 7); hx.fill(); }
+  } else if (fx === 'ballong') {
+    const F = ['#ff5d8f', '#ffd23f', '#5dd9ff', '#7dff8a', '#ff9f43', '#c58bff'];
+    hpart.forEach((p, n) => { p.y -= (0.3 + p.v * 0.5) * k; p.x += Math.sin(t * 0.001 + p.f) * 0.3; if (p.y < -60) { p.y = hh + 40; p.x = Math.random() * hw; }
+      const r = 12 + p.s * 10; hx.globalAlpha = 0.55;
+      hx.strokeStyle = 'rgba(255,255,255,.6)'; hx.lineWidth = 1; hx.beginPath(); hx.moveTo(p.x, p.y + r); hx.quadraticCurveTo(p.x + 5, p.y + r + 15, p.x, p.y + r + 30); hx.stroke();
+      hx.fillStyle = F[n % F.length]; hx.beginPath(); hx.ellipse(p.x, p.y, r * 0.85, r, 0, 0, 7); hx.fill();
+      hx.fillStyle = 'rgba(255,255,255,.5)'; hx.beginPath(); hx.arc(p.x - r * 0.3, p.y - r * 0.35, r * 0.2, 0, 7); hx.fill(); hx.globalAlpha = 1; });
+  } else if (fx === 'sommerfugl' || fx === 'hjerter' || fx === 'blader' || fx === 'flaggermus') {
+    if (fx === 'flaggermus') {
+      hx.fillStyle = 'rgba(255,250,220,.85)'; hx.beginPath(); hx.arc(hw * 0.82, hh * 0.1, 34, 0, 7); hx.fill();
+      hx.fillStyle = 'rgba(58,37,82,.9)'; hx.beginPath(); hx.arc(hw * 0.82 + 12, hh * 0.1 - 6, 30, 0, 7); hx.fill();
+      for (let n = 0; n < 5; n++) { const fy = hh * (0.75 + n * 0.06), fxp = ((t * 0.01 * (n + 1)) % (hw + 400)) - 200;
+        hx.fillStyle = 'rgba(200,190,230,.06)'; hx.beginPath(); hx.ellipse(fxp, fy, 260, 50, 0, 0, 7); hx.fill(); }
+    }
+    const E = { sommerfugl: ['🦋', '🦋', '🍃', '🌼'], hjerter: ['💗', '💕', '💖', '🌸'], blader: ['🍂', '🍁', '🍂', '🍃'], flaggermus: ['🦇'] }[fx];
+    hpart.forEach((p, n) => {
+      if (fx === 'blader') { p.y += (0.4 + p.v * 0.5) * k; p.x += Math.sin(t * 0.001 + p.f) * 0.8; p.rot += 0.01 * k; if (p.y > hh + 30) { p.y = -30; p.x = Math.random() * hw; } }
+      else if (fx === 'hjerter') { p.y -= (0.25 + p.v * 0.35) * k; p.x += Math.sin(t * 0.0012 + p.f) * 0.5; if (p.y < -30) { p.y = hh + 30; p.x = Math.random() * hw; } }
+      else if (fx === 'flaggermus') { p.x += (0.6 + p.v) * k; p.y += Math.sin(t * 0.003 + p.f) * 0.8; if (p.x > hw + 40) { p.x = -40; p.y = Math.random() * hh * 0.6; } }
+      else { p.x += Math.sin(t * 0.0007 + p.f) * 0.9 + 0.2; p.y += Math.cos(t * 0.0011 + p.f * 2) * 0.6; if (p.x > hw + 30) p.x = -30; if (p.y < -30) p.y = hh; if (p.y > hh + 30) p.y = 0; }
+      const str = 16 + p.s * 16;
+      hx.save(); hx.translate(p.x, p.y);
+      if (fx === 'blader') hx.rotate(p.rot);
+      if (fx === 'sommerfugl' || fx === 'flaggermus') hx.scale(0.6 + 0.4 * Math.abs(Math.sin(t * 0.012 + p.f)), 1);
+      hx.globalAlpha = fx === 'flaggermus' ? 0.55 : 0.6; hx.font = `${str}px ${EMOJIFONT}`; hx.fillText(E[n % E.length], 0, 0); hx.restore();
+    });
+    hx.globalAlpha = 1;
+  } else if (fx === 'glitter' || fx === 'stjerner' || fx === 'nordlys') {
+    if (fx === 'nordlys') {
+      for (let b = 0; b < 3; b++) {
+        hx.beginPath(); const y0 = hh * (0.12 + b * 0.09);
+        for (let x = 0; x <= hw; x += 20) { const y = y0 + Math.sin(x * 0.006 + t * 0.0004 * (b + 1) + b) * 40 + Math.sin(x * 0.015 + t * 0.0007) * 12; x ? hx.lineTo(x, y) : hx.moveTo(x, y); }
+        hx.lineTo(hw, y0 + 220); hx.lineTo(0, y0 + 220); hx.closePath();
+        const g = hx.createLinearGradient(0, y0 - 40, 0, y0 + 200);
+        const col = ['80,255,170', '120,200,255', '200,120,255'][b];
+        g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(0.2, `rgba(${col},${0.22 + 0.08 * Math.sin(t * 0.001 + b)})`); g.addColorStop(1, `rgba(${col},0)`);
+        hx.fillStyle = g; hx.fill();
+      }
+    }
+    hpart.forEach(p => {
+      const a = fx === 'glitter' ? Math.max(0, Math.sin(t * 0.002 * (0.5 + p.v) + p.f)) : 0.4 + 0.5 * Math.abs(Math.sin(t * 0.001 * (0.3 + p.v) + p.f));
+      hx.fillStyle = fx === 'glitter' ? (p.s > 0.5 ? `rgba(255,215,120,${a})` : `rgba(140,230,255,${a * 0.8})`) : `rgba(255,255,255,${a * (0.4 + p.s * 0.6)})`;
+      const r = fx === 'glitter' ? 1 + p.s * 2.5 : 0.6 + p.s * 1.6;
+      hx.beginPath(); hx.arc(p.x, p.y, r, 0, 7); hx.fill();
+      if (fx === 'glitter' && a > 0.85) { hx.fillRect(p.x - r * 3, p.y - 0.5, r * 6, 1); hx.fillRect(p.x - 0.5, p.y - r * 3, 1, r * 6); }
+    });
+    if (fx === 'stjerner') {
+      const p = hpart[0]; const syk = (t % 9000) / 9000;
+      if (syk < 0.12) { const e = syk / 0.12, sx = hw * (0.2 + p.f * 0.08) + e * 300, sy = hh * 0.1 + e * 150;
+        const g = hx.createLinearGradient(sx - 80, sy - 40, sx, sy); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(255,255,255,${1 - e})`);
+        hx.strokeStyle = g; hx.lineWidth = 2; hx.beginPath(); hx.moveTo(sx - 80, sy - 40); hx.lineTo(sx, sy); hx.stroke(); }
+      hx.globalAlpha = 0.5; hx.font = `48px ${EMOJIFONT}`; hx.fillText('🪐', hw * 0.86, hh * 0.12 + Math.sin(t * 0.0005) * 6); hx.globalAlpha = 1;
+    }
+  } else if (fx === 'regn') {
+    hx.strokeStyle = 'rgba(200,220,255,.35)'; hx.lineWidth = 1.2;
+    for (const p of hpart) { p.y += (9 + p.v * 6) * k; p.x += 2.2 * k; if (p.y > hh) { p.y = -20; p.x = Math.random() * hw - 100; }
+      hx.beginPath(); hx.moveTo(p.x, p.y); hx.lineTo(p.x - 4, p.y - 14 - p.s * 8); hx.stroke(); }
+    if (t > nesteLyn) { lyn = 1; nesteLyn = t + 7000 + Math.random() * 9000; }
+    if (lyn > 0) { hx.fillStyle = `rgba(230,240,255,${lyn * 0.22})`; hx.fillRect(0, 0, hw, hh); lyn -= 0.03 * k; }
+  } else if (fx === 'sno') {
+    hx.fillStyle = 'rgba(255,255,240,.9)'; hx.beginPath(); hx.arc(hw * 0.85, hh * 0.09, 26, 0, 7); hx.fill();
+    for (const p of hpart) { p.y += (0.5 + p.v * 0.9) * k; p.x += Math.sin(t * 0.001 + p.f) * 0.5; if (p.y > hh + 5) { p.y = -5; p.x = Math.random() * hw; }
+      hx.fillStyle = `rgba(255,255,255,${0.4 + p.s * 0.5})`; hx.beginPath(); hx.arc(p.x, p.y, 1.2 + p.s * 2.6, 0, 7); hx.fill(); }
+  } else if (fx === 'bobler') {
+    for (let s = 0; s < 4; s++) { hx.fillStyle = 'rgba(255,255,255,.05)'; hx.beginPath(); const x0 = hw * (0.15 + s * 0.25) + Math.sin(t * 0.0003 + s) * 40;
+      hx.moveTo(x0, 0); hx.lineTo(x0 + 60, 0); hx.lineTo(x0 + 160, hh); hx.lineTo(x0 + 20, hh); hx.fill(); }
+    hx.strokeStyle = 'rgba(255,255,255,.45)'; hx.lineWidth = 1.2;
+    for (const p of hpart) { p.y -= (0.4 + p.v * 0.8) * k; p.x += Math.sin(t * 0.002 + p.f) * 0.4; if (p.y < -10) { p.y = hh + 10; p.x = Math.random() * hw; }
+      hx.beginPath(); hx.arc(p.x, p.y, 2 + p.s * 6, 0, 7); hx.stroke(); }
+    const fy = hh * 0.85, fxp = ((t * 0.03) % (hw + 200)) - 100;
+    hx.globalAlpha = 0.5; hx.font = `30px ${EMOJIFONT}`; hx.save(); hx.translate(fxp, fy + Math.sin(t * 0.002) * 10); hx.scale(-1, 1); hx.fillText('🐟', 0, 0); hx.restore(); hx.globalAlpha = 1;
+  }
+  // fest-partikler
+  if (festPart.length) {
+    hx.font = `24px ${EMOJIFONT}`;
+    festPart = festPart.filter(p => p.liv > 0);
+    for (const p of festPart) { p.x += p.vx * k; p.y += p.vy * k; p.vy += 0.12 * k; p.rot += p.vr * k; p.liv -= 0.006 * k;
+      hx.save(); hx.translate(p.x, p.y); hx.rotate(p.rot); hx.globalAlpha = Math.min(1, p.liv * 2); hx.font = `${p.str}px ${EMOJIFONT}`; hx.fillText(p.e, 0, 0); hx.restore(); }
+    hx.globalAlpha = 1;
+  }
+}
+
+// ---------- Hovedløkka ----------
+let forrige = performance.now();
+function løkke(t) {
+  const dt = Math.min(50, t - forrige); forrige = t;
+  if (B) {
+    // myk snuing
+    const a = 1 - Math.exp(-dt / 45);
+    B.fliser.forEach((f, i) => { const mål = f.rot * Math.PI / 2; vis[i] += (mål - vis[i]) * a; if (Math.abs(mål - vis[i]) < 0.01) vis[i] = mål; });
+    // lamper som tennes
+    B.lamper.forEach((l, k) => {
+      const på = påNå(l, t);
+      if (på && !lampeVist[k]) {
+        lampeVist[k] = true; LYD.pling(k);
+        const [cx, cy] = glassPunkt(l);
+        for (let n = 0; n < 22; n++) { const v = Math.random() * 6.28, s = 1 + Math.random() * 3.5;
+          gnister.push({ x: cx, y: cy, vx: Math.cos(v) * s, vy: Math.sin(v) * s, liv: 1, r: celle * 0.035 + Math.random() * 2, f: LYS[B.fliser[l].farge] }); }
+      } else if (!på) lampeVist[k] = false;
+    });
+    // små gnister langs ledninger med strøm
+    for (let i = 0; i < B.fliser.length; i++) {
+      if (påNå(i, t) && Math.random() < 0.012 * dt / 16) {
+        const [cx, cy] = midt(i), v = Math.random() * 6.28;
+        gnister.push({ x: cx, y: cy, vx: Math.cos(v) * 1.2, vy: Math.sin(v) * 1.2 - 0.5, liv: 1, r: 1.5, f: KF[A.farge[i]] });
+      }
+      if (A.farge[i] === -2 && Math.random() < 0.03 * dt / 16) {
+        const [cx, cy] = midt(i), v = Math.random() * 6.28;
+        gnister.push({ x: cx, y: cy, vx: Math.cos(v) * 2, vy: Math.sin(v) * 2, liv: 0.8, r: 1.8, f: '#ffffff' });
+        if (Math.random() < 0.05) LYD.zap();
+      }
+    }
+    gnister = gnister.filter(p => (p.liv -= 0.025 * dt / 16) > 0);
+    for (const p of gnister) { p.x += p.vx * dt / 16; p.y += p.vy * dt / 16; p.vx *= 0.96; p.vy *= 0.96; }
+    if (ferdig && !vinnVist && t >= vinnTid) visVinn();
+    tegnBrett(t);
+  }
+  tegnHimmel(t, dt);
+  requestAnimationFrame(løkke);
+}
+
+window.addEventListener('resize', () => { tilpassHimmel(); startHimmel(); tilpass(); });
+
+// ---------- Start ----------
+tilpassHimmel();
+if (lagretBrett && lagretBrett.nivå === S.nivå) {
+  startNivå(S.nivå, lagretBrett.variant || 0, lagretBrett);
+} else startNivå(S.nivå || 1, S.variant || 0);
+if (!S.hjelpVist) $('hjelp').classList.remove('skjult');
+requestAnimationFrame(løkke);
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// for automatisk testing
+window.__tl = { lagBrett, analyser, oppsett, roter, startNivå, gaHint, get B() { return B; }, get A() { return A; } };
+</script>
+</body>
+</html>
