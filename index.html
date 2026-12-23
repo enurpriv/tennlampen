@@ -14,6 +14,7 @@
   html, body { margin: 0; height: 100%; overflow: hidden; }
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tekst);
          background: #1c2340; transition: background 1.2s; user-select: none; -webkit-user-select: none; }
+  #fest { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
   #himmel { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
   #app { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100dvh;
          max-width: 900px; margin: 0 auto; padding: env(safe-area-inset-top) 10px env(safe-area-inset-bottom); }
@@ -21,13 +22,14 @@
   .tittel { font-weight: 800; font-size: 1.25rem; white-space: nowrap; }
   .info { flex: 1; text-align: right; font-size: .95rem; opacity: .92; line-height: 1.2; }
   .info b { font-size: 1.05rem; }
+  @media (max-width: 430px) { .tittel { font-size: 1.05rem; } .info { font-size: .85rem; } header { gap: 6px; } .ikonknapp { width: 40px; height: 40px; } }
   .ikonknapp { border: none; background: var(--knapp); color: var(--tekst); font-size: 1.3rem;
                width: 44px; height: 44px; border-radius: 14px; cursor: pointer; flex: none; }
   #melding { text-align: center; font-size: .98rem; min-height: 2.6em; padding: 4px 10px 0;
              opacity: .95; transition: opacity .6s; line-height: 1.3; }
   #brettboks { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
   #brett { touch-action: none; display: block; cursor: pointer; }
-  #status { text-align: center; font-size: 1rem; padding: 4px; min-height: 2em; display: flex;
+  #status { text-align: center; font-size: 1rem; padding: 4px; min-height: 3.4em; display: flex;
             align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
   #status button { border: none; border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 1rem;
                    background: #ffd23f; color: #3a2a00; cursor: pointer; }
@@ -52,9 +54,41 @@
   .kort button { display: block; width: 100%; margin: 8px 0 0; padding: 13px; border: none; border-radius: 14px;
                  font-size: 1.05rem; font-weight: 700; background: #ffd23f; color: #3a2a00; cursor: pointer; }
   .kort button.sek { background: #ece8df; color: #333; font-weight: 600; }
-  .hjelp { text-align: left; }
-  .hjelp p { display: flex; gap: 10px; }
-  .hjelp p span:first-child { font-size: 1.4rem; flex: none; width: 1.8rem; text-align: center; }
+  .hjelp { text-align: left; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .hjelp .topp { display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 0; }
+  .hjelp .topp h2 { margin: 0; }
+  .hjelp .x { width: 40px; height: 40px; margin: 0; padding: 0; border-radius: 50%; background: #ece8df; color: #333; font-size: 1.1rem; }
+  .faner { display: flex; gap: 6px; padding: 12px 18px 4px; overflow-x: auto; flex: none; }
+  .faner button { flex: none; width: auto; margin: 0; padding: 8px 13px; border-radius: 20px; font-size: .92rem;
+                  background: transparent; border: 2px solid #d8d2c4; color: #444; }
+  .faner button[aria-selected=true] { background: #2a3470; border-color: #2a3470; color: #fff; }
+  .fane { padding: 4px 18px 14px; overflow-y: auto; flex: 1; min-height: 0; }
+  .fane h3 { margin: 14px 0 4px; }
+  .fane ul { padding-left: 20px; margin: 4px 0; } .fane li { margin: 0 0 8px; line-height: 1.45; }
+  .rad { display: flex; gap: 10px; } .rad span:first-child { font-size: 1.4rem; flex: none; width: 1.8rem; text-align: center; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+  .stats div { background: #f2efe7; border-radius: 14px; padding: 10px 12px; }
+  .stats b { display: block; font-size: 1.6rem; line-height: 1.1; }
+  .stats span { font-size: .85rem; color: #666; }
+  .sig { margin: 0; padding: 10px 18px 14px; border-top: 1px solid #e6e0d3; text-align: right; font-weight: 700;
+         color: #8a8476; letter-spacing: .02em; flex: none; }
+  .hjelp .knapper { padding: 0 18px 12px; flex: none; }
+  /* lyspære-figuren */
+  #figur { width: 44px; height: 52px; flex: none; position: relative; cursor: pointer; }
+  #figur svg { width: 100%; height: 100%; overflow: visible; transform-origin: 50% 90%; }
+  #figur.glad svg { animation: hopp .55s ease; }
+  #figur.redd svg { animation: rist .45s ease; }
+  #figur.jubel svg { animation: jubel .7s ease 3; }
+  #figur.tenker svg { animation: vipp 1.2s ease; }
+  @keyframes hopp { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-10px) scale(1.05); } }
+  @keyframes rist { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-4px) rotate(-6deg); } 40%,80% { transform: translateX(4px) rotate(6deg); } }
+  @keyframes jubel { 0%,100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-14px) rotate(-8deg); } 60% { transform: translateY(-6px) rotate(8deg); } }
+  @keyframes vipp { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-12deg); } 70% { transform: rotate(8deg); } }
+  #boble { position: absolute; bottom: 100%; left: 50%; transform: translateX(-20%); background: #fffdf7; color: #333;
+           font-size: .85rem; font-weight: 600; padding: 5px 10px; border-radius: 12px; white-space: nowrap;
+           box-shadow: 0 4px 14px rgba(0,0,0,.25); opacity: 0; transition: opacity .3s; pointer-events: none; margin-bottom: 4px; }
+  #boble.vis { opacity: 1; }
+  #statusTekst { flex: 0 1 auto; }
   .nivaaer { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; max-height: 200px;
              overflow: auto; padding: 2px; }
   .nivaaer button { margin: 0; padding: 8px 2px; font-size: .95rem; background: #ece8df; color: #333; }
@@ -63,15 +97,33 @@
 </head>
 <body>
 <canvas id="himmel"></canvas>
+<canvas id="fest"></canvas>
 <div id="app">
   <header>
     <div class="tittel">💡 Tenn lampen</div>
     <div class="info"><b id="nivaa">Nivå 1</b><br><span id="tema">Solskinn</span></div>
+    <button class="ikonknapp" id="hjelpKnapp" aria-label="Om spillet">❓</button>
     <button class="ikonknapp" id="menyKnapp" aria-label="Meny">☰</button>
   </header>
   <div id="melding"></div>
   <div id="brettboks"><canvas id="brett"></canvas></div>
-  <div id="status"></div>
+  <div id="status">
+    <div id="figur" title="Lampe-Lise"><div id="boble"></div>
+      <svg viewBox="0 0 44 52" aria-hidden="true">
+        <circle id="fGlod" cx="22" cy="18" r="21" fill="#ffe680" opacity="0"/>
+        <path id="fArmV" d="M9 22 L2 28" stroke="#5a5f6a" stroke-width="2.4" stroke-linecap="round"/>
+        <path id="fArmH" d="M35 22 L42 28" stroke="#5a5f6a" stroke-width="2.4" stroke-linecap="round"/>
+        <circle id="fGlass" cx="22" cy="18" r="15" fill="#fff4c2" stroke="#e0b000" stroke-width="2"/>
+        <rect x="15" y="32" width="14" height="9" rx="2.5" fill="#9aa1ab"/>
+        <path d="M15 35.5 H29 M15 38.5 H29" stroke="#6b727c" stroke-width="1.2"/>
+        <path d="M18 43 Q22 47 26 43" fill="#6b727c"/>
+        <g id="fOyne"><ellipse cx="17" cy="16" rx="2.1" ry="2.6" fill="#333"/><ellipse cx="27" cy="16" rx="2.1" ry="2.6" fill="#333"/></g>
+        <path id="fMunn" d="M17 23 Q22 27 27 23" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <circle cx="13.5" cy="21" r="2" fill="#ff9a9a" opacity=".55"/><circle cx="30.5" cy="21" r="2" fill="#ff9a9a" opacity=".55"/>
+      </svg>
+    </div>
+    <span id="statusTekst"></span>
+  </div>
   <nav>
     <button id="tilbake3" title="Tre nivåer tilbake">⏪ 3</button>
     <button id="tilbake1" title="Ett nivå tilbake">◀ 1</button>
@@ -111,19 +163,63 @@
   </div>
 </div>
 
-<!-- Hjelp -->
+<!-- Om spillet: hjelp i faner -->
 <div id="hjelp" class="lag skjult">
   <div class="kort hjelp">
-    <h2 style="text-align:center">Slik spiller du</h2>
-    <p><span>👆</span><span>Trykk på en ledningsbit for å snu den en kvart runde.</span></p>
-    <p><span>🔋</span><span>Få strømmen fra batteriet helt fram til alle lampene. Ledninger med strøm gnistrer.</span></p>
-    <p><span>🔩</span><span>Biter med skruer i hjørnene sitter fast. De står allerede riktig.</span></p>
-    <p><span>🎚️</span><span>Brytere (fra nivå 6): trykk for å skifte vei. Brytere med samme farge skifter sammen.</span></p>
-    <p><span>🎨</span><span>Flere batterier (fra nivå 9): hver lampe vil ha strøm i sin egen farge, og kretsene må ikke røre hverandre.</span></p>
-    <p><span>⚙️</span><span>Tannhjul (fra nivå 14): biter med tannhjul i samme farge snur seg sammen.</span></p>
-    <p><span>🌿</span><span>Ingen klokke og ingen hast. Står du fast, trykk «Hint», så setter maskinen én bit riktig.</span></p>
-    <p><span>⏪</span><span>Gå tilbake ett eller tre nivåer når du vil, eller velg nivå i menyen. Spillet husker hvor du er.</span></p>
-    <button id="hjelpLukk">Skjønner!</button>
+    <div class="topp"><h2>Om Tenn lampen</h2><button class="x" id="hjelpX" aria-label="Lukk">✕</button></div>
+    <div class="faner" role="tablist">
+      <button role="tab" data-f="spill" aria-selected="true">Slik spiller du</button>
+      <button role="tab" data-f="ide">Hva går det ut på</button>
+      <button role="tab" data-f="tips">Tips</button>
+      <button role="tab" data-f="hist">Historien</button>
+      <button role="tab" data-f="stat">Din statistikk</button>
+    </div>
+    <div class="fane" data-p="spill">
+      <p class="rad"><span>👆</span><span>Trykk på en ledningsbit for å snu den en kvart runde.</span></p>
+      <p class="rad"><span>🔋</span><span>Få strømmen fra batteriet helt fram til alle lampene. Ledninger med strøm gnistrer.</span></p>
+      <p class="rad"><span>🔩</span><span>Biter med skruer i hjørnene sitter fast. De står allerede riktig.</span></p>
+      <p class="rad"><span>🎚️</span><span>Brytere (fra nivå 6): trykk for å skifte vei. Brytere med samme farge skifter sammen.</span></p>
+      <p class="rad"><span>🎨</span><span>Flere batterier (fra nivå 9): hver lampe vil ha strøm i sin egen farge, og kretsene må ikke røre hverandre.</span></p>
+      <p class="rad"><span>⚙️</span><span>Tannhjul (fra nivå 14): biter med tannhjul i samme farge snur seg sammen.</span></p>
+      <p class="rad"><span>⏪</span><span>Knappene nederst: tre eller ett nivå tilbake, et nytt brett, hint og ett nivå fram. I menyen ☰ velger du nivå, slår av lyden eller starter på nytt med helt nye brett.</span></p>
+      <p class="rad"><span>💡</span><span>Lampe-Lise nede til venstre følger med og reagerer på det som skjer.</span></p>
+    </div>
+    <div class="fane" data-p="ide" hidden>
+      <h3>Et rolig hjernespill</h3>
+      <p>Tenn lampen handler om å se sammenhenger. Hver bit er en liten del av en vei, og du skal få alle delene til å henge sammen fra batteriet til lampene. Det er ingen klokke og ingen poeng som haster. Ta den tiden du vil.</p>
+      <h3>Alltid en løsning</h3>
+      <p>Maskinen lager brettene selv. Først legger den en ferdig og riktig ledningsvei, og så vrir den bitene tilfeldig. Derfor går hvert eneste brett an å løse, og det finnes uendelig mange av dem.</p>
+      <h3>Gradvis litt mer</h3>
+      <p>Brettene blir større og får flere lamper, brytere, flere batterier og tannhjul. Hvert femte nivå etter nivå 10 er en pustepause med et litt lettere brett.</p>
+    </div>
+    <div class="fane" data-p="tips" hidden>
+      <ul>
+        <li><b>Start ved batteriet.</b> Følg veien bit for bit utover. Strømmen viser deg hvor langt du har kommet.</li>
+        <li><b>Eller start ved lampene.</b> En lampe har bare én kobling, så det er ofte lett å se hvor den må peke.</li>
+        <li><b>Se på kantene.</b> En ledning kan aldri peke ut av brettet eller inn i en stein. Det utelukker mange stillinger.</li>
+        <li><b>Skruene hjelper.</b> Biter som sitter fast er alltid riktige. Bygg videre fra dem.</li>
+        <li><b>Brytere sist.</b> Få resten på plass først, så ser du lettere hvilken vei bryteren skal stå.</li>
+        <li><b>Ved kortslutning:</b> se etter hvor to farger møtes, og snu en av bitene der.</li>
+        <li><b>Tannhjul:</b> når én tannhjulbit står riktig, sjekk de andre med samme farge før du snur videre.</li>
+      </ul>
+    </div>
+    <div class="fane" data-p="hist" hidden>
+      <h3>Lyspæra</h3>
+      <p>Mange var med på å finne opp lyspæra på 1800-tallet. I 1879 laget Thomas Edison i USA og Joseph Swan i England pærer med glødetråd av karbon som lyste lenge nok til å være nyttige. Senere ble glødetråden laget av wolfram, som tåler mye varme.</p>
+      <h3>Batteriet</h3>
+      <p>Det første batteriet ble laget av italieneren Alessandro Volta i år 1800. Det var en stabel av sink- og kobberplater med saltvannspapp imellom. Måleenheten volt er oppkalt etter ham.</p>
+      <h3>Strømkretsen</h3>
+      <p>Strøm går bare når veien er sluttet, altså når det er en hel ring fra batteriets ene pol, gjennom lampen og tilbake. En bryter gjør ikke noe annet enn å åpne og lukke den veien.</p>
+      <h3>Lys i Norge</h3>
+      <p>Hammerfest fikk elektrisk gatelys i 1891, som en av de første byene i Nord-Europa.</p>
+    </div>
+    <div class="fane" data-p="stat" hidden>
+      <div class="stats" id="stats"></div>
+      <p class="liten" id="statNote"></p>
+      <button class="sek" id="statNull">Nullstill statistikken</button>
+    </div>
+    <div class="knapper"><button id="hjelpLukk">Skjønner!</button></div>
+    <p class="sig">Et Enur-spill</p>
   </div>
 </div>
 
@@ -472,7 +568,7 @@ const LYD = {
 let B = null, A = null, tema = TEMAER[0];
 let påTid = [], vis = [], lampeVist = [], blink = [], vrikk = [];
 let trekk = 0, hintAnt = 0, ferdig = false, vinnTid = Infinity, vinnVist = false;
-let gnister = [], ringer = [], festPart = [];
+let gnister = [], ringer = [], festPart = [], lampeStart = 0;
 const $ = id => document.getElementById(id);
 
 function startNivå(L, variant, gjenopprett) {
@@ -487,7 +583,8 @@ function startNivå(L, variant, gjenopprett) {
   const n = B.fliser.length;
   påTid = new Array(n).fill(Infinity); vis = B.fliser.map(f => f.rot * Math.PI / 2);
   lampeVist = B.lamper.map(() => false); blink = new Array(n).fill(-1e9); vrikk = new Array(n).fill(-1e9);
-  gnister = []; ringer = []; festPart = [];
+  gnister = []; ringer = []; festPart = []; fest = null; lampeStart = performance.now();
+  if (typeof figur === 'function') figur('rolig');
   A = null; oppdater(new Set(), 500);
   brukTema();
   visMelding();
@@ -530,7 +627,7 @@ function oppdaterKnapper() {
 function visStatus() {
   if (!A) return;
   const tente = A.tent.filter(x => x).length, tot = A.tent.length;
-  const st = $('status');
+  const st = $('statusTekst');
   if (ferdig && vinnVist) {
     st.innerHTML = `✨ Alle ${tot} lamper lyser &nbsp;<button id="stNeste">Neste nivå ▶</button>`;
     $('stNeste').onclick = nesteNivå;
@@ -577,7 +674,8 @@ function oppdater(endret, forsink) {
       kø.push(j);
     }
   }
-  if (gml && A.kort && !gml.kort) LYD.kort();
+  if (gml && A.kort && !gml.kort) { LYD.kort(); figur('redd', tilfeldig(FRASER.redd)); }
+  else if (gml && A.feilFarge && !gml.feilFarge && !A.kort) figur('tenker', tilfeldig(FRASER.feil));
   if (A.løst && !ferdig) {
     ferdig = true;
     vinnTid = Math.max(...B.lamper.map(l => påTid[l])) + 1100;
@@ -607,7 +705,7 @@ function gaHint() {
     let k = 1; while (roter(f.maske, f.rot + k) !== f.maske) k++;
     f.rot += k; f.laast = true; endret.add(i); blink[i] = nå;
   }
-  hintAnt++;
+  hintAnt++; figur('tenker', tilfeldig(FRASER.tenker));
   tone(660, 0.25, 'sine', 0.05); tone(990, 0.3, 'sine', 0.03, 0.08);
   oppdater(endret, 260); lagre();
 }
@@ -626,8 +724,41 @@ $('seBrett').onclick = () => { $('vinn').classList.add('skjult'); visStatus(); }
 $('menyKnapp').onclick = åpneMeny;
 $('mLukk').onclick = () => $('meny').classList.add('skjult');
 $('mLyd').onclick = () => { S.lyd = !S.lyd; $('mLyd').textContent = S.lyd ? '🔊 Lyd: på' : '🔈 Lyd: av'; lagre(); };
-$('mHjelp').onclick = () => { $('meny').classList.add('skjult'); $('hjelp').classList.remove('skjult'); };
-$('hjelpLukk').onclick = () => { $('hjelp').classList.add('skjult'); S.hjelpVist = true; lagre(); };
+$('mHjelp').onclick = () => { $('meny').classList.add('skjult'); åpneHjelp('spill'); };
+function lukkHjelp() { $('hjelp').classList.add('skjult'); S.hjelpVist = true; lagre(); }
+$('hjelpLukk').onclick = lukkHjelp; $('hjelpX').onclick = lukkHjelp;
+$('hjelpKnapp').onclick = () => åpneHjelp('spill');
+function åpneHjelp(fane) { visFane(fane); $('hjelp').classList.remove('skjult'); }
+function visFane(f) {
+  document.querySelectorAll('.faner button').forEach(b => b.setAttribute('aria-selected', b.dataset.f === f));
+  document.querySelectorAll('.fane').forEach(p => p.hidden = p.dataset.p !== f);
+  if (f === 'stat') visStatistikk();
+}
+document.querySelectorAll('.faner button').forEach(b => b.onclick = () => visFane(b.dataset.f));
+
+// ---------- Statistikk (lagres bare på denne enheten) ----------
+const STATNØKKEL = 'tennlampen-stat';
+function hentStat() { try { return Object.assign({ løst: 0, utenHint: 0, trekk: 0, hint: 0, lamper: 0, temaer: {}, siste: '' }, JSON.parse(localStorage.getItem(STATNØKKEL)) || {}); } catch (e) { return { løst: 0, utenHint: 0, trekk: 0, hint: 0, lamper: 0, temaer: {}, siste: '' }; } }
+function registrerLøst() {
+  const st = hentStat(), nøkkel = S.frø + ':' + S.nivå + ':' + S.variant;
+  if (st.siste === nøkkel) return;
+  st.siste = nøkkel; st.løst++; st.trekk += trekk; st.hint += hintAnt; if (!hintAnt) st.utenHint++;
+  st.lamper += B.lamper.length; st.temaer[tema.id] = (st.temaer[tema.id] || 0) + 1;
+  try { localStorage.setItem(STATNØKKEL, JSON.stringify(st)); } catch (e) {}
+}
+function visStatistikk() {
+  const st = hentStat();
+  let fav = null; for (const [id, n] of Object.entries(st.temaer)) if (!fav || n > fav[1]) fav = [id, n];
+  const favT = fav ? TEMAER.find(t => t.id === fav[0]) : null;
+  const ruter = [
+    [S.maks, 'høyeste nivå nådd'], [st.løst, 'brett løst'],
+    [st.utenHint, 'løst uten hint'], [st.løst ? Math.round(st.trekk / st.løst) : '–', 'trekk i snitt per brett'],
+    [st.lamper, 'lamper tent i alt'], [favT ? favT.ikon : '–', favT ? 'mest spilt: ' + favT.navn : 'mest spilte stemning'],
+  ];
+  $('stats').innerHTML = ruter.map(r => `<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+  $('statNote').textContent = (st.løst ? '' : 'Ingen brett løst ennå. ') + 'Statistikken lagres bare på denne enheten.';
+}
+$('statNull').onclick = () => { try { localStorage.removeItem(STATNØKKEL); } catch (e) {} visStatistikk(); };
 $('mNyFra1').onclick = () => { S.frø = Math.floor(Math.random() * 1e9); S.maks = 1; $('meny').classList.add('skjult'); startNivå(1, 0); };
 $('mNyHer').onclick = () => { S.frø = Math.floor(Math.random() * 1e9); $('meny').classList.add('skjult'); startNivå(S.nivå, 0); };
 function åpneMeny() {
@@ -646,25 +777,146 @@ function åpneMeny() {
 
 function visVinn() {
   vinnVist = true;
+  registrerLøst();
   const r = lagRng(hash(S.frø, S.nivå, S.variant, 'vinn'));
   $('vinnIkon').textContent = tema.fest[0] + '💡';
   $('vinnTittel').textContent = ['Lyset er tent!', 'Det lyser!', 'Strålende!', 'Flott jobbet!', 'Klikk, og så var det lys!'][Math.floor(r() * 5)];
   $('vinnTekst').textContent = tema.vinn[Math.floor(r() * tema.vinn.length)];
   $('vinnStat').textContent = `Nivå ${S.nivå} · ${trekk} trekk` + (hintAnt ? ` · ${hintAnt} hint` : ' · uten hint');
-  $('vinn').classList.remove('skjult');
   LYD.seier();
-  // fest: symboler fra temaet spretter ut fra lampene
-  const rk = $('brett').getBoundingClientRect();
-  for (const l of B.lamper) {
-    const [cx, cy] = midt(l);
-    for (let k = 0; k < 14; k++) {
-      const v = Math.random() * Math.PI * 2, s = 2 + Math.random() * 5;
-      festPart.push({ x: rk.left + cx, y: rk.top + cy, vx: Math.cos(v) * s, vy: Math.sin(v) * s - 3,
-        e: tema.fest[Math.floor(Math.random() * tema.fest.length)], liv: 1, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.2, str: 18 + Math.random() * 18 });
-    }
-  }
+  figur('jubel', tilfeldig(FRASER.jubel));
+  startFest();
+  const brett = B;
+  setTimeout(() => { if (B === brett && ferdig) $('vinn').classList.remove('skjult'); }, 2300);
   visStatus(); lagre();
 }
+
+// ---------- Feiring: varierer tilfeldig ----------
+const fc = $('fest'), fxc = fc.getContext('2d');
+let fw = 0, fh = 0, fest = null;
+function tilpassFest() { const d = Math.min(2, window.devicePixelRatio || 1); fw = innerWidth; fh = innerHeight; fc.width = fw * d; fc.height = fh * d; fxc.setTransform(d, 0, 0, d, 0, 0); }
+function startFest(valgt) {
+  const typer = ['tema', 'fyrverkeri', 'lyskjede', 'stjerneregn'];
+  fest = { type: valgt || typer[Math.floor(Math.random() * typer.length)], t0: performance.now(), raketter: [], deler: [], neste: 0 };
+  festPart = [];
+  // symboler fra temaet spretter alltid ut fra lampene
+  const rk = $('brett').getBoundingClientRect(), mange = fest.type === 'tema' ? 16 : 6;
+  for (const l of B.lamper) {
+    const [cx, cy] = midt(l);
+    for (let k = 0; k < mange; k++) {
+      const v = Math.random() * Math.PI * 2, s = 2 + Math.random() * 5;
+      festPart.push({ x: rk.left + cx, y: rk.top + cy, vx: Math.cos(v) * s, vy: Math.sin(v) * s - 3,
+        e: tema.fest[Math.floor(Math.random() * tema.fest.length)], liv: 1, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.2, str: 18 + Math.random() * 18, g: 0.12 });
+    }
+  }
+  if (fest.type === 'stjerneregn') {
+    for (let k = 0; k < 70; k++) festPart.push({ x: Math.random() * fw, y: -40 - Math.random() * fh * 1.2, vx: (Math.random() - 0.5) * 0.6, vy: 2 + Math.random() * 3,
+      e: ['⭐', '✨', '🌟'][k % 3], liv: 2.2, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.08, str: 14 + Math.random() * 22, g: 0.01 });
+  }
+}
+const FESTFARGER = ['#ffd23f', '#ff6ad5', '#3fd0ff', '#7dff8a', '#ff9f43', '#c58bff', '#ffffff'];
+function tegnFest(t, dt) {
+  fxc.clearRect(0, 0, fw, fh);
+  const k = dt / 16;
+  if (fest) {
+    const e = t - fest.t0;
+    if (fest.type === 'fyrverkeri') {
+      if (e < 3800 && t > fest.neste) {
+        fest.neste = t + 280 + Math.random() * 350;
+        fest.raketter.push({ x: fw * (0.15 + Math.random() * 0.7), y: fh + 10, vy: -(13 + Math.random() * 4), mål: fh * (0.12 + Math.random() * 0.3), f: FESTFARGER[Math.floor(Math.random() * FESTFARGER.length)] });
+        tone(200, 0.35, 'sine', 0.02, 0, 700);
+      }
+      fest.raketter = fest.raketter.filter(r => {
+        r.y += r.vy * k; r.vy *= 0.985;
+        fxc.fillStyle = r.f; fxc.beginPath(); fxc.arc(r.x, r.y, 2.5, 0, 7); fxc.fill();
+        fxc.fillStyle = 'rgba(255,220,150,.5)'; fxc.beginPath(); fxc.arc(r.x, r.y + 8, 1.6, 0, 7); fxc.fill();
+        if (r.y <= r.mål || r.vy > -2) {
+          const n = 46 + Math.floor(Math.random() * 30), f2 = FESTFARGER[Math.floor(Math.random() * FESTFARGER.length)];
+          for (let i = 0; i < n; i++) { const v = (i / n) * 6.28, s = 1.5 + Math.random() * 3.2;
+            fest.deler.push({ x: r.x, y: r.y, vx: Math.cos(v) * s, vy: Math.sin(v) * s, liv: 1, f: i % 3 ? r.f : f2 }); }
+          sus(0.3, 0.025, 900);
+          return false;
+        }
+        return true;
+      });
+    } else if (fest.type === 'lyskjede') {
+      const n = 15, ut = Math.min(1, Math.max(0, (6500 - e) / 800));
+      const pkt = i => { const x = fw * (i + 0.5) / n, s = (i + 0.5) / n; return [x, 26 + Math.sin(s * Math.PI) * 60]; };
+      fxc.globalAlpha = ut; fxc.strokeStyle = '#2b3a2b'; fxc.lineWidth = 2.5; fxc.beginPath();
+      for (let x = 0; x <= fw; x += 10) { const s = x / fw, y = 26 + Math.sin(s * Math.PI) * 60; x ? fxc.lineTo(x, y) : fxc.moveTo(x, y); }
+      fxc.stroke();
+      for (let i = 0; i < n; i++) {
+        const [x, y] = pkt(i), på = e > i * 130, f = FESTFARGER[i % 6];
+        const blink = på ? 0.75 + 0.25 * Math.sin(t * 0.006 + i * 1.7) : 0;
+        if (på && !fest['p' + i]) { fest['p' + i] = 1; tone(700 + i * 45, 0.18, 'sine', 0.025); }
+        if (på) { const g = fxc.createRadialGradient(x, y + 10, 0, x, y + 10, 34); g.addColorStop(0, f + 'aa'); g.addColorStop(1, f + '00');
+          fxc.globalAlpha = ut * blink; fxc.fillStyle = g; fxc.beginPath(); fxc.arc(x, y + 10, 34, 0, 7); fxc.fill(); fxc.globalAlpha = ut; }
+        fxc.fillStyle = '#556'; fxc.fillRect(x - 3.5, y - 2, 7, 6);
+        fxc.fillStyle = på ? f : '#9aa0aa'; fxc.beginPath(); fxc.ellipse(x, y + 11, 6, 9, 0, 0, 7); fxc.fill();
+      }
+      fxc.globalAlpha = 1;
+    }
+    // gnister fra fyrverkeri
+    fest.deler = fest.deler.filter(p => (p.liv -= 0.012 * k) > 0);
+    fxc.globalCompositeOperation = 'lighter';
+    for (const p of fest.deler) { p.x += p.vx * k; p.y += p.vy * k; p.vy += 0.04 * k; p.vx *= 0.985; p.vy *= 0.985;
+      fxc.globalAlpha = Math.min(1, p.liv * 1.5); fxc.fillStyle = p.f; fxc.beginPath(); fxc.arc(p.x, p.y, 3, 0, 7); fxc.fill(); }
+    fxc.globalCompositeOperation = 'source-over'; fxc.globalAlpha = 1;
+    if (e > 7000 && !fest.deler.length && !fest.raketter.length) fest = null;
+  }
+  // symboler (tema og stjerneregn)
+  if (festPart.length) {
+    festPart = festPart.filter(p => p.liv > 0 && p.y < fh + 60);
+    fxc.textAlign = 'center'; fxc.textBaseline = 'middle';
+    for (const p of festPart) { p.x += p.vx * k; p.y += p.vy * k; p.vy += p.g * k; p.rot += p.vr * k; p.liv -= 0.006 * k;
+      fxc.save(); fxc.translate(p.x, p.y); fxc.rotate(p.rot); fxc.globalAlpha = Math.min(1, p.liv * 2); fxc.font = `${p.str}px ${EMOJIFONT}`; fxc.fillText(p.e, 0, 0); fxc.restore(); }
+    fxc.globalAlpha = 1;
+  }
+}
+
+// ---------- Lampe-Lise: liten lyspære med fjes ----------
+const FRASER = {
+  glad: ['Ooh, lys!', 'Det kiler!', 'Jippi!', 'Så fint!', 'Der ja!', 'Pling!', 'Varmt og godt!'],
+  redd: ['Au! Det knitrer!', 'Oi, kortslutning!', 'Huff, gnister!', 'Uff, to farger møtes!'],
+  jubel: ['Alt lyser!', 'Hurra!', 'Så flink du er!', 'Så koselig!', 'Strålende!'],
+  tenker: ['Hmm, la meg se …', 'Prøv denne her!', 'Her kan jeg hjelpe.'],
+  feil: ['Feil farge på strømmen …', 'Den lampa vil ha en annen farge.'],
+  klikk: ['Hei! Jeg er Lampe-Lise.', 'Ta den tiden du trenger.', 'Jeg liker lys.', 'Snu, snu, snu …', 'Pust rolig. Ingen hast.', 'Psst! Start ved batteriet.'],
+};
+const tilfeldig = a => a[Math.floor(Math.random() * a.length)];
+const MUNN = { rolig: 'M17 23 Q22 27 27 23', glad: 'M16 22 Q22 30 28 22 Z', jubel: 'M15.5 21.5 Q22 31 28.5 21.5 Z',
+  redd: 'M19.5 24.5 a2.5 3 0 1 0 5 0 a2.5 3 0 1 0 -5 0', tenker: 'M18 24.5 Q22 23 26 24.5' };
+const ARMER = { ned: ['M9 22 L2 28', 'M35 22 L42 28'], opp: ['M9 20 L3 10', 'M35 20 L41 10'], ut: ['M9 21 L0 19', 'M35 21 L44 19'],
+  hake: ['M9 22 L2 28', 'M35 22 L28 27'] };
+let figurTimer = 0, bobleTimer = 0;
+function figur(tilstand, tekst) {
+  const el = $('figur'); if (!el) return;
+  el.className = ''; void el.offsetWidth;   // start animasjonen på nytt
+  if (tilstand !== 'rolig') el.className = tilstand;
+  const m = MUNN[tilstand] || MUNN.rolig;
+  $('fMunn').setAttribute('d', m);
+  $('fMunn').setAttribute('fill', m.endsWith('Z') ? '#333' : 'none');
+  const arm = { glad: 'opp', jubel: 'opp', redd: 'ut', tenker: 'hake' }[tilstand] || 'ned';
+  $('fArmV').setAttribute('d', ARMER[arm][0]); $('fArmH').setAttribute('d', ARMER[arm][1]);
+  const lys = tilstand === 'glad' || tilstand === 'jubel' || (tilstand === 'rolig' && ferdig);
+  $('fGlod').setAttribute('opacity', lys ? 0.55 : 0);
+  $('fGlass').setAttribute('fill', lys ? '#ffe066' : (tilstand === 'redd' ? '#ffe3d6' : '#fff4c2'));
+  const øyne = $('fOyne').children;
+  for (const ø of øyne) { ø.setAttribute('ry', tilstand === 'redd' ? 3.4 : 2.6); ø.setAttribute('cy', tilstand === 'tenker' ? 14.5 : 16); }
+  if (tekst) {
+    const b = $('boble'); b.textContent = tekst; b.classList.add('vis');
+    clearTimeout(bobleTimer); bobleTimer = setTimeout(() => b.classList.remove('vis'), 2200);
+  }
+  clearTimeout(figurTimer);
+  if (tilstand !== 'rolig') figurTimer = setTimeout(() => figur('rolig'), tilstand === 'jubel' ? 3200 : 1900);
+}
+// blunker av og til
+setInterval(() => {
+  const ø = $('fOyne'); if (!ø || Math.random() < 0.4) return;
+  for (const e of ø.children) e.setAttribute('ry', 0.4);
+  setTimeout(() => { for (const e of ø.children) e.setAttribute('ry', 2.6); }, 140);
+}, 2600);
+$('figur').onclick = () => { lc(); figur('glad', tema.id === 'skrekk' && Math.random() < 0.5 ? 'Jeg er ikke redd. Nesten.' : tilfeldig(FRASER.klikk)); };
 
 // ---------- Tegning av brettet ----------
 const bc = $('brett'), bx = bc.getContext('2d');
@@ -983,14 +1235,6 @@ function tegnHimmel(t, dt) {
     const fy = hh * 0.85, fxp = ((t * 0.03) % (hw + 200)) - 100;
     hx.globalAlpha = 0.5; hx.font = `30px ${EMOJIFONT}`; hx.save(); hx.translate(fxp, fy + Math.sin(t * 0.002) * 10); hx.scale(-1, 1); hx.fillText('🐟', 0, 0); hx.restore(); hx.globalAlpha = 1;
   }
-  // fest-partikler
-  if (festPart.length) {
-    hx.font = `24px ${EMOJIFONT}`;
-    festPart = festPart.filter(p => p.liv > 0);
-    for (const p of festPart) { p.x += p.vx * k; p.y += p.vy * k; p.vy += 0.12 * k; p.rot += p.vr * k; p.liv -= 0.006 * k;
-      hx.save(); hx.translate(p.x, p.y); hx.rotate(p.rot); hx.globalAlpha = Math.min(1, p.liv * 2); hx.font = `${p.str}px ${EMOJIFONT}`; hx.fillText(p.e, 0, 0); hx.restore(); }
-    hx.globalAlpha = 1;
-  }
 }
 
 // ---------- Hovedløkka ----------
@@ -1006,6 +1250,7 @@ function løkke(t) {
       const på = påNå(l, t);
       if (på && !lampeVist[k]) {
         lampeVist[k] = true; LYD.pling(k);
+        if (!ferdig && t - lampeStart > 1500) figur('glad', tilfeldig(FRASER.glad));
         const [cx, cy] = glassPunkt(l);
         for (let n = 0; n < 22; n++) { const v = Math.random() * 6.28, s = 1 + Math.random() * 3.5;
           gnister.push({ x: cx, y: cy, vx: Math.cos(v) * s, vy: Math.sin(v) * s, liv: 1, r: celle * 0.035 + Math.random() * 2, f: LYS[B.fliser[l].farge] }); }
@@ -1029,13 +1274,14 @@ function løkke(t) {
     tegnBrett(t);
   }
   tegnHimmel(t, dt);
+  tegnFest(t, dt);
   requestAnimationFrame(løkke);
 }
 
-window.addEventListener('resize', () => { tilpassHimmel(); startHimmel(); tilpass(); });
+window.addEventListener('resize', () => { tilpassFest(); tilpassHimmel(); startHimmel(); tilpass(); });
 
 // ---------- Start ----------
-tilpassHimmel();
+tilpassHimmel(); tilpassFest();
 if (lagretBrett && lagretBrett.nivå === S.nivå) {
   startNivå(S.nivå, lagretBrett.variant || 0, lagretBrett);
 } else startNivå(S.nivå || 1, S.variant || 0);
@@ -1045,7 +1291,7 @@ requestAnimationFrame(løkke);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // for automatisk testing
-window.__tl = { lagBrett, analyser, oppsett, roter, startNivå, gaHint, get B() { return B; }, get A() { return A; } };
+window.__tl = { startFest, lagBrett, analyser, oppsett, roter, startNivå, gaHint, get B() { return B; }, get A() { return A; } };
 </script>
 </body>
 </html>
