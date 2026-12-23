@@ -9,6 +9,7 @@ Strømmen gnistrer gjennom ledningene, og lampene blinker på.
 - **Uendelig mange brett:** maskinen lager nye brett selv. Den legger først en riktig ledningsvei og vrir så bitene, så alle brett kan alltid løses.
 - **Blir litt vanskeligere etter hvert:** flere lamper, 🎚️ brytere (fra nivå 6), flere batterier med egne farger som ikke må røre hverandre (fra nivå 9) og ⚙️ tannhjul-biter som snur seg sammen (fra nivå 14). Hvert 5. nivå etter 10 er en rolig pustepause.
 - **12 stemninger:** solskinn, sirkus, skog, skattegrotte, kjærlighet, stormnatt, spøkelsesslott, julenatt, verdensrommet, havbunnen, høstkveld og nordlys, med vær og liv i bakgrunnen.
+- **Hjelp og statistikk:** ❓ oppe til høyre viser regler, tips, litt historie og din statistikk.
 - **Ingen stress:** ingen klokke. «Hint» setter én bit riktig når du står fast.
 - Gå tilbake ett eller tre nivåer, velg nivå i menyen, lag et nytt brett på samme nivå, eller start helt på nytt med nye brett. Spillet husker hvor du var.
 
@@ -21,6 +22,8 @@ Strømmen gnistrer gjennom ledningene, og lampene blinker på.
 | `icon-192.png`, `icon-512.png` | App-ikonet |
 
 ## Status
-Første versjon, ferdig og spillbar. Kan installeres som app på mobilen.
+Ferdig og spillbar. Kan installeres som app på mobilen.
+
+23.12.2026: ❓-knapp oppe til høyre med regler, idé, tips, historie og statistikk, signaturen «Et Enur-spill», flere slags feiringer (fyrverkeri, lyskjede, stjerneregn) og lyspære-figuren Lampe-Lise som reagerer på det som skjer.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io
