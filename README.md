@@ -22,6 +22,8 @@ Strømmen gnistrer gjennom ledningene, og lampene blinker på.
 | `icon-192.png`, `icon-512.png` | App-ikonet |
 
 ## Status
+**Versjon 1.0** (står nederst i hjelpevinduet under «?»). Tallet økes ved hver endring som legges ut.
+
 Ferdig og spillbar. Kan installeres som app på mobilen.
 
 23.12.2026: ❓-knapp oppe til høyre med regler, idé, tips, historie og statistikk, signaturen «Et Enur-spill», flere slags feiringer (fyrverkeri, lyskjede, stjerneregn) og lyspære-figuren Lampe-Lise som reagerer på det som skjer.
