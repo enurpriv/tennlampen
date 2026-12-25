@@ -1,6 +1,7 @@
 # Tenn lampen 💡
 
-**Adresse:** https://enurpriv.github.io/tennlampen/
+**Adresse:** https://enurpriv.github.io/tennlampen/  
+**Delekopi (uten GitHub):** https://tennlampen.enurr.workers.dev, oppdateres av seg selv ved hver fletting
 
 ## Hva programmet gjør
 Et rolig logikkspill. Du snur ledningsbiter til strømmen går fra batteriet fram til alle lampene.
@@ -9,7 +10,7 @@ Strømmen gnistrer gjennom ledningene, og lampene blinker på.
 - **Uendelig mange brett:** maskinen lager nye brett selv. Den legger først en riktig ledningsvei og vrir så bitene, så alle brett kan alltid løses.
 - **Blir litt vanskeligere etter hvert:** flere lamper, 🎚️ brytere (fra nivå 6), flere batterier med egne farger som ikke må røre hverandre (fra nivå 9) og ⚙️ tannhjul-biter som snur seg sammen (fra nivå 14). Hvert 5. nivå etter 10 er en rolig pustepause.
 - **12 stemninger:** solskinn, sirkus, skog, skattegrotte, kjærlighet, stormnatt, spøkelsesslott, julenatt, verdensrommet, havbunnen, høstkveld og nordlys, med vær og liv i bakgrunnen.
-- **Hjelp og statistikk:** ❓ oppe til høyre viser regler, tips, litt historie og din statistikk.
+- **Hjelp og statistikk:** den gule «?»-knappen oppe til høyre viser regler, tips, litt historie og din statistikk.
 - **Ingen stress:** ingen klokke. «Hint» setter én bit riktig når du står fast.
 - Gå tilbake ett eller tre nivåer, velg nivå i menyen, lag et nytt brett på samme nivå, eller start helt på nytt med nye brett. Spillet husker hvor du var.
 
@@ -20,10 +21,15 @@ Strømmen gnistrer gjennom ledningene, og lampene blinker på.
 | `manifest.json` | Navn, farge og ikon når spillet installeres som app |
 | `sw.js` | Gjør at spillet kan installeres og spilles uten internett |
 | `icon-192.png`, `icon-512.png` | App-ikonet |
+| `.github/workflows/del-cloudflare.yml` | Lager delekopien og legger den ut på Cloudflare av seg selv ved hver fletting |
 
 ## Status
+**Versjon 1.1** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
+
 Ferdig og spillbar. Kan installeres som app på mobilen.
 
 23.12.2026: ❓-knapp oppe til høyre med regler, idé, tips, historie og statistikk, signaturen «Et Enur-spill», flere slags feiringer (fyrverkeri, lyskjede, stjerneregn) og lyspære-figuren Lampe-Lise som reagerer på det som skjer.
+
+25.12.2026: Versjon 1.1 – gul «?»-knapp, versjonsnummer ved signaturen og automatisk delekopi på Cloudflare.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io
