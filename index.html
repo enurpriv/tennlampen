@@ -22,7 +22,11 @@
   .tittel { font-weight: 800; font-size: 1.25rem; white-space: nowrap; }
   .info { flex: 1; text-align: right; font-size: .95rem; opacity: .92; line-height: 1.2; }
   .info b { font-size: 1.05rem; }
-  @media (max-width: 430px) { .tittel { font-size: 1.05rem; } .info { font-size: .85rem; } header { gap: 6px; } .ikonknapp { width: 40px; height: 40px; } }
+  @media (max-width: 430px) { .tittel { font-size: 1.05rem; } .info { font-size: .85rem; } header { gap: 6px; } .ikonknapp, .hjelpknapp { width: 40px; height: 40px; } }
+  .hjelpknapp { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #ffd23f; color: #3a2a00;
+                font: 800 1.6rem/1 system-ui, sans-serif; cursor: pointer;
+                box-shadow: inset -3px -4px 6px rgba(0,0,0,.2), 0 3px 6px rgba(0,0,0,.25); }
+  .hjelpknapp:active { transform: scale(.95); }
   .ikonknapp { border: none; background: var(--knapp); color: var(--tekst); font-size: 1.3rem;
                width: 44px; height: 44px; border-radius: 14px; cursor: pointer; flex: none; }
   #melding { text-align: center; font-size: .98rem; min-height: 2.6em; padding: 4px 10px 0;
@@ -102,7 +106,7 @@
   <header>
     <div class="tittel">💡 Tenn lampen</div>
     <div class="info"><b id="nivaa">Nivå 1</b><br><span id="tema">Solskinn</span></div>
-    <button class="ikonknapp" id="hjelpKnapp" aria-label="Om spillet">❓</button>
+    <button class="hjelpknapp" id="hjelpKnapp" aria-label="Hjelp og informasjon" title="Hjelp og informasjon">?</button>
     <button class="ikonknapp" id="menyKnapp" aria-label="Meny">☰</button>
   </header>
   <div id="melding"></div>
@@ -219,7 +223,7 @@
       <button class="sek" id="statNull">Nullstill statistikken</button>
     </div>
     <div class="knapper"><button id="hjelpLukk">Skjønner!</button></div>
-    <p class="sig">Et Enur-spill · versjon 1.0</p>
+    <p class="sig">Et Enur-spill · versjon 1.1</p>
   </div>
 </div>
 
