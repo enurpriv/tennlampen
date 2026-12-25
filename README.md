@@ -1,6 +1,7 @@
 # Tenn lampen 💡
 
-**Adresse:** https://enurpriv.github.io/tennlampen/
+**Adresse:** https://enurpriv.github.io/tennlampen/  
+**Delekopi (uten GitHub):** https://tennlampen.enurr.workers.dev, oppdateres av seg selv ved hver fletting
 
 ## Hva programmet gjør
 Et rolig logikkspill. Du snur ledningsbiter til strømmen går fra batteriet fram til alle lampene.
