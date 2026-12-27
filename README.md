@@ -35,7 +35,7 @@ Ferdig og spillbar. Kan installeres som app på mobilen.
 
 27.12.2026: Versjon 1.3 – 💬-knapp for tilbakemelding med skjema og takk, og ny hjelpefane «Tilbakemelding».
 
-27.12.2026: Versjon 1.4 – knappen for tilbakemelding er flyttet inn i «?»-vinduet, og toppen er som før.
+27.12.2026: Versjon 1.4 – knappen for tilbakemelding er flyttet inn i «?»-vinduet, og toppen er som før. «Skjønner!» er fjernet, for ✕ gjør det samme.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io
 
