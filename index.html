@@ -27,6 +27,10 @@
                 font: 800 1.6rem/1 system-ui, sans-serif; cursor: pointer;
                 box-shadow: inset -3px -4px 6px rgba(0,0,0,.2), 0 3px 6px rgba(0,0,0,.25); }
   .hjelpknapp:active { transform: scale(.95); }
+  .tbknapp { background: #3fae74; font-size: 1.25rem; }
+  /* smal skjerm: tittelen på to linjer, så alle knappene får plass */
+  @media (max-width: 430px) { .tittel { white-space: normal; width: min-content; flex: none; line-height: 1.15; } .info { min-width: 0; } header .hjelpknapp, header .ikonknapp { width: 40px; height: 40px; } }
+  @media (max-width: 350px) { header { gap: 4px; } #tema { font-size: .66rem; } }
   .ikonknapp { border: none; background: var(--knapp); color: var(--tekst); font-size: 1.3rem;
                width: 44px; height: 44px; border-radius: 14px; cursor: pointer; flex: none; }
   #melding { text-align: center; font-size: .98rem; min-height: 2.6em; padding: 4px 10px 0;
@@ -77,6 +81,23 @@
   .sig { margin: 0; padding: 10px 18px 14px; border-top: 1px solid #e6e0d3; text-align: right; font-weight: 700;
          color: #8a8476; letter-spacing: .02em; flex: none; }
   .hjelp .knapper { padding: 0 18px 12px; flex: none; }
+  /* tilbakemelding */
+  .tbkort { text-align: left; }
+  .tbkort .topp { display: flex; align-items: center; justify-content: space-between; }
+  .tbkort .x { width: 40px; height: 40px; margin: 0; padding: 0; border-radius: 50%; background: #ece8df; color: #333; font-size: 1.1rem; flex: none; }
+  .tbtyper { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+  .tbtyper label { border: 2px solid #d8d2c4; border-radius: 20px; padding: 6px 12px; cursor: pointer; display: flex; gap: 6px; align-items: center; }
+  .tbtyper label:has(input:checked) { background: #ffd23f; border-color: #ffd23f; color: #3a2a00; font-weight: 700; }
+  .tbtyper input { margin: 0; }
+  #tbTekst, #tbEpost { width: 100%; font: inherit; font-size: 16px; padding: 10px; margin-top: 4px; border-radius: 10px; background: #fff; color: #222;
+                       border: 1px solid #b9b2a2; user-select: text; -webkit-user-select: text; }
+  #tbTekst { min-height: 110px; resize: vertical; display: block; }
+  .tbfelle { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  #tbStatus { min-height: 1.4em; }
+  #tbStatus.feil { color: #b3261e; font-weight: 600; }
+  .tbkort [hidden] { display: none; }
+  .tbtakk { text-align: center; padding: 14px 0 6px; }
+  .kort .lenkeknapp { display: inline; width: auto; margin: 0; padding: 0; background: none; color: #2a3470; font: inherit; font-weight: 700; text-decoration: underline; }
   /* lyspære-figuren */
   #figur { width: 44px; height: 52px; flex: none; position: relative; cursor: pointer; }
   #figur svg { width: 100%; height: 100%; overflow: visible; transform-origin: 50% 90%; }
@@ -104,8 +125,9 @@
 <canvas id="fest"></canvas>
 <div id="app">
   <header>
-    <div class="tittel">💡 Tenn lampen</div>
+    <div class="tittel">💡&nbsp;Tenn lampen</div>
     <div class="info"><b id="nivaa">Nivå 1</b><br><span id="tema">Solskinn</span></div>
+    <button class="hjelpknapp tbknapp" id="tbKnapp" aria-label="Gi tilbakemelding" title="Gi tilbakemelding: feil, forslag eller ros">💬</button>
     <button class="hjelpknapp" id="hjelpKnapp" aria-label="Hjelp og informasjon" title="Hjelp og informasjon">?</button>
     <button class="ikonknapp" id="menyKnapp" aria-label="Meny">☰</button>
   </header>
@@ -177,6 +199,7 @@
       <button role="tab" data-f="tips">Tips</button>
       <button role="tab" data-f="hist">Historien</button>
       <button role="tab" data-f="stat">Din statistikk</button>
+      <button role="tab" data-f="tilbake">Tilbakemelding</button>
     </div>
     <div class="fane" data-p="spill">
       <p class="rad"><span>👆</span><span>Trykk på en ledningsbit for å snu den en kvart runde.</span></p>
@@ -222,8 +245,51 @@
       <p class="liten" id="statNote"></p>
       <button class="sek" id="statNull">Nullstill statistikken</button>
     </div>
+    <div class="fane" data-p="tilbake" hidden>
+      <h3>Si fra om feil, forslag eller ros</h3>
+      <p>Trykk på den grønne knappen 💬 øverst til høyre, eller her: <button class="lenkeknapp" id="tbFraHjelp">Gi tilbakemelding</button>.</p>
+      <ul>
+        <li>Velg hva det gjelder: feil, forslag, ros eller annet, og skriv meldingen.</li>
+        <li>Ved feil hjelper det å skrive hvilket nivå du var på, hva du gjorde og hva som skjedde.</li>
+        <li>E-post er valgfritt. Skriver du den, kan du få svar. Uten e-post er meldingen anonym.</li>
+        <li>Med meldingen følger programnavn, versjon og nettlesertype. Ingenting fra spillet eller statistikken din sendes.</li>
+        <li>Meldingen krever nett. Kommer den ikke fram, står det i vinduet, og teksten blir stående så du kan prøve igjen.</li>
+        <li>Meldingene lagres hos en amerikansk nettjeneste. Ikke skriv passord eller andre personlige opplysninger.</li>
+      </ul>
+    </div>
     <div class="knapper"><button id="hjelpLukk">Skjønner!</button></div>
-    <!-- telling-hjelp --><p class="sig">Et Enur-spill · versjon 1.2</p>
+    <!-- telling-hjelp --><p class="sig" id="sig">Et Enur-spill · versjon 1.3</p>
+  </div>
+</div>
+
+<!-- Tilbakemelding -->
+<div id="tbVindu" class="lag skjult" role="dialog" aria-modal="true" aria-labelledby="tbTittel">
+  <div class="kort tbkort">
+    <div class="topp"><h2 id="tbTittel">Gi tilbakemelding</h2><button class="x" id="tbLukk" aria-label="Lukk">✕</button></div>
+    <div id="tbSkjema">
+      <p>Har du funnet en feil, har du et forslag, eller er det noe du liker? Skriv det her, så kommer det fram til den som har laget spillet.</p>
+      <div class="tbtyper" role="radiogroup" aria-label="Hva gjelder det?">
+        <label><input type="radio" name="tbType" value="feil"> 🐞 Feil</label>
+        <label><input type="radio" name="tbType" value="forslag" checked> 💡 Forslag</label>
+        <label><input type="radio" name="tbType" value="ros"> 👍 Ros</label>
+        <label><input type="radio" name="tbType" value="annet"> 💬 Annet</label>
+      </div>
+      <label for="tbTekst"><b>Din melding</b></label>
+      <textarea id="tbTekst" maxlength="4000" placeholder="Skriv så konkret du kan. Ved feil: hva gjorde du, og hva skjedde?"></textarea>
+      <p class="liten" id="tbTeller">0 av 4000 tegn</p>
+      <label for="tbEpost"><b>Din e-post</b> (valgfritt, bare hvis du vil ha svar)</label>
+      <input type="email" id="tbEpost" maxlength="120" placeholder="navn@eksempel.no" autocomplete="email">
+      <div class="tbfelle" aria-hidden="true"><label>Nettside <input type="text" id="tbFelle" tabindex="-1" autocomplete="off"></label></div>
+      <p class="liten">Meldingen sendes sammen med programnavn, versjon og nettlesertype, så feil er lettere å finne. Ikke skriv passord eller andre personlige opplysninger. Uten e-post er meldingen anonym.</p>
+      <p id="tbStatus" role="status"></p>
+    </div>
+    <div id="tbTakk" class="tbtakk" hidden>
+      <p class="stor">🙏</p>
+      <h3>Takk! Meldingen er sendt.</h3>
+      <p>Den blir lest. Skrev du e-post, kan du få svar.</p>
+    </div>
+    <button id="tbSend">Send</button>
+    <button id="tbAvbryt" class="sek">Avbryt</button>
   </div>
 </div>
 
@@ -742,6 +808,39 @@ document.querySelectorAll('.faner button').forEach(b => b.onclick = () => visFan
 
 // ---------- Statistikk (lagres bare på denne enheten) ----------
 const STATNØKKEL = 'tennlampen-stat';
+// ---------- Tilbakemelding ----------
+const TB_ADRESSE = 'https://tilbakemelding.enurr.workers.dev/send';
+const VERSJON = $('sig').textContent.match(/\d+\.\d+/)[0];   // samme tall som i signaturen
+function aapneTilbake() {
+  $('tbSkjema').hidden = false; $('tbTakk').hidden = true; $('tbSend').hidden = false;
+  $('tbAvbryt').textContent = 'Avbryt'; $('tbStatus').textContent = ''; $('tbStatus').className = '';
+  $('tbSend').disabled = false; $('tbVindu').classList.remove('skjult'); $('tbTekst').focus();
+}
+$('tbKnapp').onclick = aapneTilbake;
+$('tbFraHjelp').onclick = () => { lukkHjelp(); aapneTilbake(); };
+$('tbLukk').onclick = $('tbAvbryt').onclick = () => $('tbVindu').classList.add('skjult');
+$('tbTekst').oninput = () => { $('tbTeller').textContent = $('tbTekst').value.length + ' av 4000 tegn'; };
+$('tbSend').onclick = async () => {
+  const st = $('tbStatus'), tekst = $('tbTekst').value.trim(), epost = $('tbEpost').value.trim();
+  st.className = 'feil';
+  if (tekst.length < 5) { st.textContent = 'Skriv litt mer før du sender.'; $('tbTekst').focus(); return; }
+  if (epost && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(epost)) { st.textContent = 'E-postadressen ser ikke riktig ut. Rett den, eller la feltet stå tomt.'; return; }
+  st.className = ''; st.textContent = 'Sender …'; $('tbSend').disabled = true;
+  const type = (document.querySelector('input[name="tbType"]:checked') || {}).value || 'annet';
+  try {
+    const svar = await fetch(TB_ADRESSE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ program: 'Tenn lampen', versjon: VERSJON, type, tekst, epost,
+                             nettleser: navigator.userAgent.slice(0, 200), nettside: $('tbFelle').value }) });
+    const d = await svar.json().catch(() => ({}));
+    if (!svar.ok || !d.ok) throw new Error(d.feil || 'Meldingen kom ikke fram.');
+    $('tbTekst').value = ''; $('tbEpost').value = ''; $('tbTeller').textContent = '0 av 4000 tegn';
+    $('tbSkjema').hidden = true; $('tbTakk').hidden = false; $('tbSend').hidden = true; $('tbAvbryt').textContent = 'Lukk';
+  } catch (e) {
+    st.className = 'feil';
+    st.textContent = (e instanceof TypeError ? 'Fikk ikke kontakt. Sjekk nettet og prøv igjen.' : e.message) + ' Teksten din er tatt vare på.';
+  } finally { $('tbSend').disabled = false; }
+};
+
 function hentStat() { try { return Object.assign({ løst: 0, utenHint: 0, trekk: 0, hint: 0, lamper: 0, temaer: {}, siste: '' }, JSON.parse(localStorage.getItem(STATNØKKEL)) || {}); } catch (e) { return { løst: 0, utenHint: 0, trekk: 0, hint: 0, lamper: 0, temaer: {}, siste: '' }; } }
 function registrerLøst() {
   const st = hentStat(), nøkkel = S.frø + ':' + S.nivå + ':' + S.variant;
