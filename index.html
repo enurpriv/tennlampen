@@ -194,6 +194,7 @@
       <button role="tab" data-f="tips">Tips</button>
       <button role="tab" data-f="hist">Historien</button>
       <button role="tab" data-f="stat">Din statistikk</button>
+      <button role="tab" data-f="personvern">Personvern</button>
     </div>
     <div class="fane" data-p="spill">
       <p class="rad"><span>👆</span><span>Trykk på en ledningsbit for å snu den en kvart runde.</span></p>
@@ -239,8 +240,18 @@
       <p class="liten" id="statNote"></p>
       <button class="sek" id="statNull">Nullstill statistikken</button>
     </div>
+    <div class="fane" data-p="personvern" hidden>
+      <p><b>Vi henter ikke inn opplysninger som kan knyttes til deg som person.</b> Eneste unntak er det du selv velger å skrive i en tilbakemelding, for eksempel e-posten din.</p>
+      <h3>Det som blir på din enhet</h3>
+      <p>Nivået ditt, innstillingene og statistikken lagres bare i nettleseren din. Ingen andre ser det.</p>
+      <!-- telling-hjelp -->
+      <h3>Hvis du sender en tilbakemelding</h3>
+      <p>Da får vi det du skriver, e-posten din hvis du oppgir den, og programnavn, versjon, nettlesertype og land. E-posten brukes bare til å svare deg. Meldingene lagres hos en amerikansk nettjeneste.</p>
+      <h3>Det vi ikke gjør</h3>
+      <p>Spillet har ingen reklame og ingen innlogging, og det bruker ikke informasjonskapsler (cookies).</p>
+    </div>
     <div class="knapper"><button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button></div>
-    <!-- telling-hjelp --><p class="sig" id="sig">Et Enur-spill · versjon 1.4</p>
+    <p class="sig" id="sig">Et Enur-spill · versjon 1.5</p>
   </div>
 </div>
 
@@ -262,7 +273,7 @@
       <label for="tbEpost"><b>Din e-post</b> (valgfritt, bare hvis du vil ha svar)</label>
       <input type="email" id="tbEpost" maxlength="120" placeholder="navn@eksempel.no" autocomplete="email">
       <div class="tbfelle" aria-hidden="true"><label>Nettside <input type="text" id="tbFelle" tabindex="-1" autocomplete="off"></label></div>
-      <p class="liten">Meldingen sendes sammen med programnavn, versjon og nettlesertype, så feil er lettere å finne. Ikke skriv passord eller andre personlige opplysninger. Uten e-post er meldingen anonym. Ingenting fra spillet sendes. Meldingene lagres hos en amerikansk nettjeneste.</p>
+      <p class="liten">Meldingen sendes sammen med programnavn, versjon, nettlesertype og land, så feil er lettere å finne. Ikke skriv passord eller andre personlige opplysninger. Uten e-post er meldingen anonym. Ingenting fra spillet sendes. Meldingene lagres hos en amerikansk nettjeneste.</p>
       <p id="tbStatus" role="status"></p>
     </div>
     <div id="tbTakk" class="tbtakk" hidden>

@@ -25,7 +25,7 @@ Strømmen gnistrer gjennom ledningene, og lampene blinker på.
 | `.github/workflows/del-cloudflare.yml` | Lager delekopien og legger den ut på Cloudflare av seg selv ved hver fletting |
 
 ## Status
-**Versjon 1.4** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
+**Versjon 1.5** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
 
 Ferdig og spillbar. Kan installeres som app på mobilen.
 
@@ -37,9 +37,11 @@ Ferdig og spillbar. Kan installeres som app på mobilen.
 
 27.12.2026: Versjon 1.4 – knappen for tilbakemelding er flyttet inn i «?»-vinduet, og toppen er som før. «Skjønner!» er fjernet, for ✕ gjør det samme.
 
+27.12.2026: Versjon 1.5 – ny hjelpefane «Personvern» som forteller hva som lagres, telles og sendes. Skjemaet sier nå også at land følger med.
+
 Del av Runes programsamling – se startsiden https://enurpriv.github.io
 
 ## Besøkstelling (fra versjon 1.2)
 Bare delekopien teller besøk, med Cloudflare Web Analytics (sidevisninger, land og type enhet, ikke hvem).
-Jobben `.github/workflows/del-cloudflare.yml` setter inn kodelinjen og en linje i hjelpen der `index.html` har merkene `telling-hjelp` og `telling-kode`.
+Jobben `.github/workflows/del-cloudflare.yml` setter inn kodelinjen og et avsnitt under «Personvern» i hjelpen der `index.html` har merkene `telling-hjelp` og `telling-kode`.
 Adressen på GitHub teller ingenting. Tom `TELLEKODE` i jobben slår tellingen av.
