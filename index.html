@@ -28,8 +28,10 @@
                 box-shadow: inset -3px -4px 6px rgba(0,0,0,.2), 0 3px 6px rgba(0,0,0,.25); }
   .hjelpknapp:active { transform: scale(.95); }
   .tbknapp { background: #3fae74; font-size: 1.25rem; }
+  .info { padding-right: 14px; }   /* luft mellom nivået og knappene */
+  @media (max-width: 430px) { .info { padding-right: 0; } }
   /* smal skjerm: tittelen på to linjer, så alle knappene får plass */
-  @media (max-width: 430px) { .tittel { white-space: normal; width: min-content; flex: none; line-height: 1.15; } .info { min-width: 0; } header .hjelpknapp, header .ikonknapp { width: 40px; height: 40px; } }
+  @media (max-width: 430px) { .tittel { white-space: normal; width: min-content; flex: none; line-height: 1.15; } .info { min-width: 0; text-align: center; } header .hjelpknapp, header .ikonknapp { width: 40px; height: 40px; } }
   @media (max-width: 350px) { header { gap: 4px; } #tema { font-size: .66rem; } }
   .ikonknapp { border: none; background: var(--knapp); color: var(--tekst); font-size: 1.3rem;
                width: 44px; height: 44px; border-radius: 14px; cursor: pointer; flex: none; }
@@ -258,7 +260,7 @@
       </ul>
     </div>
     <div class="knapper"><button id="hjelpLukk">Skjønner!</button></div>
-    <!-- telling-hjelp --><p class="sig" id="sig">Et Enur-spill · versjon 1.3</p>
+    <!-- telling-hjelp --><p class="sig" id="sig">Et Enur-spill · versjon 1.4</p>
   </div>
 </div>
 

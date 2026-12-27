@@ -25,7 +25,7 @@ Strømmen gnistrer gjennom ledningene, og lampene blinker på.
 | `.github/workflows/del-cloudflare.yml` | Lager delekopien og legger den ut på Cloudflare av seg selv ved hver fletting |
 
 ## Status
-**Versjon 1.3** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
+**Versjon 1.4** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
 
 Ferdig og spillbar. Kan installeres som app på mobilen.
 
@@ -34,6 +34,8 @@ Ferdig og spillbar. Kan installeres som app på mobilen.
 25.12.2026: Versjon 1.1 – gul «?»-knapp, versjonsnummer ved signaturen og automatisk delekopi på Cloudflare.
 
 27.12.2026: Versjon 1.3 – 💬-knapp for tilbakemelding med skjema og takk, og ny hjelpefane «Tilbakemelding».
+
+27.12.2026: Versjon 1.4 – nivå og stemning øverst er flyttet litt mot venstre, bort fra knappene.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io
 
