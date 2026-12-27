@@ -11,7 +11,7 @@ Strømmen gnistrer gjennom ledningene, og lampene blinker på.
 - **Blir litt vanskeligere etter hvert:** flere lamper, 🎚️ brytere (fra nivå 6), flere batterier med egne farger som ikke må røre hverandre (fra nivå 9) og ⚙️ tannhjul-biter som snur seg sammen (fra nivå 14). Hvert 5. nivå etter 10 er en rolig pustepause.
 - **12 stemninger:** solskinn, sirkus, skog, skattegrotte, kjærlighet, stormnatt, spøkelsesslott, julenatt, verdensrommet, havbunnen, høstkveld og nordlys, med vær og liv i bakgrunnen.
 - **Hjelp og statistikk:** den gule «?»-knappen oppe til høyre viser regler, tips, litt historie og din statistikk.
-- **💬 Tilbakemelding** øverst til høyre: feil, forslag, ros eller annet, med valgfri e-post. Sendes til en egen mottaker og blir en sak i et privat repo. Ingenting fra spillet følger med.
+- **💬 Gi tilbakemelding** nederst i «?»-vinduet: feil, forslag, ros eller annet, med valgfri e-post. Sendes til en egen mottaker og blir en sak i et privat repo. Ingenting fra spillet følger med.
 - **Ingen stress:** ingen klokke. «Hint» setter én bit riktig når du står fast.
 - Gå tilbake ett eller tre nivåer, velg nivå i menyen, lag et nytt brett på samme nivå, eller start helt på nytt med nye brett. Spillet husker hvor du var.
 
@@ -35,7 +35,7 @@ Ferdig og spillbar. Kan installeres som app på mobilen.
 
 27.12.2026: Versjon 1.3 – 💬-knapp for tilbakemelding med skjema og takk, og ny hjelpefane «Tilbakemelding».
 
-27.12.2026: Versjon 1.4 – nivå og stemning øverst er flyttet litt mot venstre, bort fra knappene.
+27.12.2026: Versjon 1.4 – knappen for tilbakemelding er flyttet inn i «?»-vinduet, og toppen er som før.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io
 
