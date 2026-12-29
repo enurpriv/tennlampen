@@ -12,6 +12,7 @@ Strømmen gnistrer gjennom ledningene, og lampene blinker på.
 - **12 stemninger:** solskinn, sirkus, skog, skattegrotte, kjærlighet, stormnatt, spøkelsesslott, julenatt, verdensrommet, havbunnen, høstkveld og nordlys, med vær og liv i bakgrunnen.
 - **Hjelp og statistikk:** den gule «?»-knappen oppe til høyre viser regler, tips, litt historie og din statistikk.
 - **💬 Gi tilbakemelding** nederst i «?»-vinduet: feil, forslag, ros eller annet, med valgfri e-post. Sendes til en egen mottaker og blir en sak i et privat repo. Ingenting fra spillet følger med.
+- **👍 Tommel opp** ved siden av tilbakemeldingsknappen. Bare programnavnet sendes, og antallet vises på Enurs verksted.
 - **Ingen stress:** ingen klokke. «Hint» setter én bit riktig når du står fast.
 - Gå tilbake ett eller tre nivåer, velg nivå i menyen, lag et nytt brett på samme nivå, eller start helt på nytt med nye brett. Spillet husker hvor du var.
 
@@ -25,7 +26,7 @@ Strømmen gnistrer gjennom ledningene, og lampene blinker på.
 | `.github/workflows/del-cloudflare.yml` | Lager delekopien og legger den ut på Cloudflare av seg selv ved hver fletting |
 
 ## Status
-**Versjon 1.5** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
+**Versjon 1.6** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
 
 Ferdig og spillbar. Kan installeres som app på mobilen.
 
@@ -38,6 +39,8 @@ Ferdig og spillbar. Kan installeres som app på mobilen.
 27.12.2026: Versjon 1.4 – knappen for tilbakemelding er flyttet inn i «?»-vinduet, og toppen er som før. «Skjønner!» er fjernet, for ✕ gjør det samme.
 
 27.12.2026: Versjon 1.5 – ny hjelpefane «Personvern» som forteller hva som lagres, telles og sendes. Skjemaet sier nå også at land følger med.
+
+29.12.2026: Versjon 1.6 – 👍 ved siden av tilbakemeldingsknappen, og et avsnitt om det under «Personvern».
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io
 
