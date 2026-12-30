@@ -74,6 +74,7 @@
   .stats div { background: #f2efe7; border-radius: 14px; padding: 10px 12px; }
   .stats b { display: block; font-size: 1.6rem; line-height: 1.1; }
   .stats span { font-size: .85rem; color: #666; }
+  a.flere.flere{display:inline-block;margin:4px 0 8px;padding:12px 20px;border-radius:999px;background:#1f7a4c;color:#fff;font-weight:700;text-decoration:none}
   .sig { margin: 0; padding: 10px 18px 14px; border-top: 1px solid #e6e0d3; text-align: right; font-weight: 700;
          color: #8a8476; letter-spacing: .02em; flex: none; }
   .hjelp .knapper { padding: 8px 18px 12px; flex: none; }
@@ -202,6 +203,7 @@
       <button role="tab" data-f="hist">Historien</button>
       <button role="tab" data-f="stat">Din statistikk</button>
       <button role="tab" data-f="personvern">Personvern</button>
+      <button role="tab" data-f="bak">Hvem står bak?</button>
     </div>
     <div class="fane" data-p="spill">
       <p class="rad"><span>👆</span><span>Trykk på en ledningsbit for å snu den en kvart runde.</span></p>
@@ -259,11 +261,16 @@
       <p>Da får vi vite at spillet har fått én tommel opp til, og ingenting om hvem som ga den. Antallet lagres hos Cloudflare og kan vises på Enurs verksted. Nettleseren din husker at du har trykket. Trykk en gang til for å ta tommelen tilbake.</p>
       <h3>Slik er det i dag</h3>
       <p>Spillet har ingen reklame og ingen innlogging, og det bruker ikke informasjonskapsler (cookies). Hvis noe av dette endrer seg, står det her.</p>
+    </div>
+    <div class="fane" data-p="bak" hidden>
       <h3>Hvem har laget dette?</h3>
       <p>Dette er et hobbyprosjekt. Ideene er mine, og jeg bestemmer hvordan alt skal virke. Claude, en KI-assistent, tegner og skriver koden etter mine beskrivelser. Ingen programmer regnes som ferdige før jeg har prøvd dem og godkjent at de er blitt slik jeg vil ha dem.</p>
+      <h3>Liker du dette spillet?</h3>
+      <p>Da finner du kanskje flere du liker i Enurs verksted. Alt er gratis, og ingenting må installeres.</p>
+      <p><a class="flere" href="https://verksted.enurr.workers.dev/" target="_blank" rel="noopener">Se flere programmer</a></p>
     </div>
     <div class="knapper"><button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button><button id="tommel" aria-pressed="false" aria-label="Tommel opp for Tenn lampen" title="Liker du spillet? Gi en tommel opp">👍</button><p id="tommelSvar" role="status"></p></div>
-    <p class="sig" id="sig">Et Enur-spill · versjon 1.7</p>
+    <p class="sig" id="sig">Et Enur-spill · versjon 1.8</p>
   </div>
 </div>
 
