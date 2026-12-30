@@ -26,7 +26,7 @@ Strømmen gnistrer gjennom ledningene, og lampene blinker på.
 | `.github/workflows/del-cloudflare.yml` | Lager delekopien og legger den ut på Cloudflare av seg selv ved hver fletting |
 
 ## Status
-**Versjon 1.6** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
+**Versjon 1.7** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
 
 Ferdig og spillbar. Kan installeres som app på mobilen.
 
@@ -41,6 +41,8 @@ Ferdig og spillbar. Kan installeres som app på mobilen.
 27.12.2026: Versjon 1.5 – ny hjelpefane «Personvern» som forteller hva som lagres, telles og sendes. Skjemaet sier nå også at land følger med.
 
 29.12.2026: Versjon 1.6 – 👍 ved siden av tilbakemeldingsknappen, og et avsnitt om det under «Personvern».
+
+30.12.2026: Versjon 1.7 – «Hvem har laget dette?» nederst i hjelpefanen «Personvern».
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io
 
