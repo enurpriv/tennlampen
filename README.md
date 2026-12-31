@@ -26,7 +26,7 @@ Strømmen gnistrer gjennom ledningene, og lampene blinker på.
 | `.github/workflows/del-cloudflare.yml` | Lager delekopien og legger den ut på Cloudflare av seg selv ved hver fletting |
 
 ## Status
-**Versjon 1.8** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
+**Versjon 1.9** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
 
 Ferdig og spillbar. Kan installeres som app på mobilen.
 
@@ -45,6 +45,8 @@ Ferdig og spillbar. Kan installeres som app på mobilen.
 30.12.2026: Versjon 1.7 – «Hvem har laget dette?» nederst i hjelpefanen «Personvern».
 
 30.12.2026: Versjon 1.8 – ny hjelpefane «Hvem står bak?», med lenke til Enurs verksted.
+
+31.12.2026: Versjon 1.9 – rester av feiringen ble liggende på skjermen på Android (Samsung Fold). Nå tømmes hele feiringsflaten og himmelen i hvert bilde. «Din statistikk» er flyttet fra «?» til menyen ☰.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io
 
