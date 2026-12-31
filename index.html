@@ -181,6 +181,7 @@
     <h2>Meny</h2>
     <button id="mLyd" class="sek">🔊 Lyd: på</button>
     <button id="mHjelp" class="sek">❓ Slik spiller du</button>
+    <button id="mStat" class="sek">📊 Din statistikk</button>
     <h3>Velg nivå</h3>
     <p class="liten">Du kan gå tilbake til alle nivåer du har nådd.</p>
     <div id="nivaaListe" class="nivaaer"></div>
@@ -189,6 +190,17 @@
     <button id="mNyFra1">Nye brett fra nivå 1</button>
     <button id="mNyHer">Nye brett, bli på nivå <span id="mHerNr">1</span></button>
     <button id="mLukk" class="sek">Lukk</button>
+  </div>
+</div>
+
+<!-- Din statistikk (åpnes fra menyen) -->
+<div id="statVindu" class="lag skjult">
+  <div class="kort">
+    <h2>📊 Din statistikk</h2>
+    <div class="stats" id="stats"></div>
+    <p class="liten" id="statNote"></p>
+    <button class="sek" id="statNull">Nullstill statistikken</button>
+    <button id="statLukk">Lukk</button>
   </div>
 </div>
 
@@ -201,8 +213,7 @@
       <button role="tab" data-f="ide">Hva går det ut på</button>
       <button role="tab" data-f="tips">Tips</button>
       <button role="tab" data-f="hist">Historien</button>
-      <button role="tab" data-f="stat">Din statistikk</button>
-      <button role="tab" data-f="personvern">Personvern</button>
+        <button role="tab" data-f="personvern">Personvern</button>
       <button role="tab" data-f="bak">Hvem står bak?</button>
     </div>
     <div class="fane" data-p="spill">
@@ -212,7 +223,7 @@
       <p class="rad"><span>🎚️</span><span>Brytere (fra nivå 6): trykk for å skifte vei. Brytere med samme farge skifter sammen.</span></p>
       <p class="rad"><span>🎨</span><span>Flere batterier (fra nivå 9): hver lampe vil ha strøm i sin egen farge, og kretsene må ikke røre hverandre.</span></p>
       <p class="rad"><span>⚙️</span><span>Tannhjul (fra nivå 14): biter med tannhjul i samme farge snur seg sammen.</span></p>
-      <p class="rad"><span>⏪</span><span>Knappene nederst: tre eller ett nivå tilbake, et nytt brett, hint og ett nivå fram. I menyen ☰ velger du nivå, slår av lyden eller starter på nytt med helt nye brett.</span></p>
+      <p class="rad"><span>⏪</span><span>Knappene nederst: tre eller ett nivå tilbake, et nytt brett, hint og ett nivå fram. I menyen ☰ velger du nivå, ser statistikken din, slår av lyden eller starter på nytt med helt nye brett.</span></p>
       <p class="rad"><span>💡</span><span>Lampe-Lise nede til venstre følger med og reagerer på det som skjer.</span></p>
     </div>
     <div class="fane" data-p="ide" hidden>
@@ -244,11 +255,6 @@
       <h3>Lys i Norge</h3>
       <p>Hammerfest fikk elektrisk gatelys i 1891, som en av de første byene i Nord-Europa.</p>
     </div>
-    <div class="fane" data-p="stat" hidden>
-      <div class="stats" id="stats"></div>
-      <p class="liten" id="statNote"></p>
-      <button class="sek" id="statNull">Nullstill statistikken</button>
-    </div>
     <div class="fane" data-p="personvern" hidden>
       <p><b>Vi henter ikke inn opplysninger som kan knyttes til deg som person.</b> Eneste unntak er det du selv velger å skrive i en tilbakemelding.</p>
       <h3>Det som blir på din enhet</h3>
@@ -270,7 +276,7 @@
       <p><a class="flere" href="https://verksted.enurr.workers.dev/" target="_blank" rel="noopener">Se flere programmer</a></p>
     </div>
     <div class="knapper"><button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button><button id="tommel" aria-pressed="false" aria-label="Tommel opp for Tenn lampen" title="Liker du spillet? Gi en tommel opp">👍</button><p id="tommelSvar" role="status"></p></div>
-    <p class="sig" id="sig">Et Enur-spill · versjon 1.8</p>
+    <p class="sig" id="sig">Et Enur-spill · versjon 1.9</p>
   </div>
 </div>
 
@@ -808,6 +814,8 @@ $('menyKnapp').onclick = åpneMeny;
 $('mLukk').onclick = () => $('meny').classList.add('skjult');
 $('mLyd').onclick = () => { S.lyd = !S.lyd; $('mLyd').textContent = S.lyd ? '🔊 Lyd: på' : '🔈 Lyd: av'; lagre(); };
 $('mHjelp').onclick = () => { $('meny').classList.add('skjult'); åpneHjelp('spill'); };
+$('mStat').onclick = () => { $('meny').classList.add('skjult'); visStatistikk(); $('statVindu').classList.remove('skjult'); };
+$('statLukk').onclick = () => $('statVindu').classList.add('skjult');
 function lukkHjelp() { $('hjelp').classList.add('skjult'); S.hjelpVist = true; lagre(); }
 $('hjelpX').onclick = lukkHjelp;
 $('hjelpKnapp').onclick = () => åpneHjelp('spill');
@@ -815,7 +823,6 @@ function åpneHjelp(fane) { visFane(fane); $('hjelp').classList.remove('skjult')
 function visFane(f) {
   document.querySelectorAll('.faner button').forEach(b => b.setAttribute('aria-selected', b.dataset.f === f));
   document.querySelectorAll('.fane').forEach(p => p.hidden = p.dataset.p !== f);
-  if (f === 'stat') visStatistikk();
 }
 document.querySelectorAll('.faner button').forEach(b => b.onclick = () => visFane(b.dataset.f));
 
@@ -932,8 +939,14 @@ function visVinn() {
 
 // ---------- Feiring: varierer tilfeldig ----------
 const fc = $('fest'), fxc = fc.getContext('2d');
-let fw = 0, fh = 0, fest = null;
-function tilpassFest() { const d = Math.min(2, window.devicePixelRatio || 1); fw = innerWidth; fh = innerHeight; fc.width = fw * d; fc.height = fh * d; fxc.setTransform(d, 0, 0, d, 0, 0); }
+let fw = 0, fh = 0, fd = 1, fest = null;
+function tilpassFest() { fd = Math.min(2, window.devicePixelRatio || 1); fw = innerWidth; fh = innerHeight; fc.width = Math.round(fw * fd); fc.height = Math.round(fh * fd); fxc.setTransform(fd, 0, 0, fd, 0, 0); }
+// Android kan ta fra spillet tegneflaten (f.eks. ved appbytte eller skjermbilde) og gi den tilbake uten skalering.
+// Derfor tømmes hele flaten i ekte skjermpunkter, og skaleringen settes på nytt i hvert bilde.
+function tømFlate(c, x, w, h, d) {
+  if (w !== innerWidth || h !== innerHeight || c.width !== Math.round(w * d)) return false;
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.clearRect(0, 0, c.width, c.height); x.setTransform(d, 0, 0, d, 0, 0); return true;
+}
 function startFest(valgt) {
   const typer = ['tema', 'fyrverkeri', 'lyskjede', 'stjerneregn'];
   fest = { type: valgt || typer[Math.floor(Math.random() * typer.length)], t0: performance.now(), raketter: [], deler: [], neste: 0 };
@@ -955,7 +968,7 @@ function startFest(valgt) {
 }
 const FESTFARGER = ['#ffd23f', '#ff6ad5', '#3fd0ff', '#7dff8a', '#ff9f43', '#c58bff', '#ffffff'];
 function tegnFest(t, dt) {
-  fxc.clearRect(0, 0, fw, fh);
+  if (!tømFlate(fc, fxc, fw, fh, fd)) { tilpassFest(); tømFlate(fc, fxc, fw, fh, fd); }
   const k = dt / 16;
   if (fest) {
     const e = t - fest.t0;
@@ -1280,7 +1293,8 @@ function tegnBryter(i, nå) {
 // ---------- Bakgrunn med vær og stemning ----------
 const hc = $('himmel'), hx = hc.getContext('2d');
 let hw = 0, hh = 0, hpart = [], lyn = 0, nesteLyn = 0;
-function tilpassHimmel() { const d = Math.min(2, window.devicePixelRatio || 1); hw = innerWidth; hh = innerHeight; hc.width = hw * d; hc.height = hh * d; hx.setTransform(d, 0, 0, d, 0, 0); }
+let hd = 1;
+function tilpassHimmel() { hd = Math.min(2, window.devicePixelRatio || 1); hw = innerWidth; hh = innerHeight; hc.width = Math.round(hw * hd); hc.height = Math.round(hh * hd); hx.setTransform(hd, 0, 0, hd, 0, 0); }
 function startHimmel() {
   hpart = []; const fx = tema.fx, R = Math.random;
   const ant = { sol: 30, ballong: 14, sommerfugl: 10, glitter: 50, hjerter: 14, regn: 90, flaggermus: 6, sno: 70, stjerner: 110, bobler: 30, blader: 16, nordlys: 70 }[fx] || 20;
@@ -1289,7 +1303,7 @@ function startHimmel() {
 }
 const EMOJIFONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 function tegnHimmel(t, dt) {
-  hx.clearRect(0, 0, hw, hh);
+  if (!tømFlate(hc, hx, hw, hh, hd)) { tilpassHimmel(); startHimmel(); tømFlate(hc, hx, hw, hh, hd); }
   const fx = tema.fx, k = dt / 16;
   hx.textAlign = 'center'; hx.textBaseline = 'middle';
   if (fx === 'sol') {
@@ -1421,6 +1435,7 @@ window.addEventListener('resize', () => { tilpassFest(); tilpassHimmel(); startH
 
 // ---------- Start ----------
 tilpassHimmel(); tilpassFest();
+fc.addEventListener('contextrestored', tilpassFest); hc.addEventListener('contextrestored', () => { tilpassHimmel(); startHimmel(); });
 if (lagretBrett && lagretBrett.nivå === S.nivå) {
   startNivå(S.nivå, lagretBrett.variant || 0, lagretBrett);
 } else startNivå(S.nivå || 1, S.variant || 0);
