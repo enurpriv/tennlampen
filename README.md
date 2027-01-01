@@ -28,7 +28,7 @@ Strømmen gnistrer gjennom ledningene, og lampene blinker på.
 | `.github/workflows/del-cloudflare.yml` | Lager delekopien og legger den ut på Cloudflare av seg selv ved hver fletting |
 
 ## Status
-**Versjon 1.10** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
+**Versjon 1.11** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
 
 Ferdig og spillbar. Kan installeres som app på mobilen.
 
@@ -51,6 +51,8 @@ Ferdig og spillbar. Kan installeres som app på mobilen.
 31.12.2026: Versjon 1.9 – rester av feiringen ble liggende på skjermen på Android (Samsung Fold). Nå tømmes hele feiringsflaten og himmelen i hvert bilde. «Din statistikk» er flyttet fra «?» til menyen ☰.
 
 1.1.2027: Versjon 1.10 – Lampe-Lises historier: en ekstra lampe av og til, med en historie når du tenner den.
+
+1.1.2027: Versjon 1.11 – ny hjelpefane «Vis på TV», som forklarer hvordan skjermen vises på TV fra telefon og nettbrett.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io
 
