@@ -1,7 +1,7 @@
 // Tjenestearbeider: gjør at spillet kan installeres som app og spilles uten internett.
 // Den henter alltid nyeste versjon fra nettet, og bruker en lagret kopi hvis nettet mangler.
 importScripts("historier.js");   // listen over historier, for å vite hvilke bilder som skal lagres
-const LAGER = "tennlampen-v4";
+const LAGER = "tennlampen-v5";
 const FILER = ["./", "index.html", "historier.js", "manifest.json", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(LAGER).then(async c => {

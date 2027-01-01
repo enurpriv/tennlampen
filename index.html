@@ -137,7 +137,12 @@
   .histkort figcaption { font-size: .8rem; color: #666; margin-top: 6px; line-height: 1.35; }
   .histkort h2 { line-height: 1.15; }
   .histkort #hTekst { font-size: 1.08rem; line-height: 1.55; }
-  .kort #hLukk { position: sticky; bottom: 0; margin-top: 14px; box-shadow: 0 0 0 10px #fffdf7; }
+  .histkort summary { display: inline-flex; align-items: center; min-height: 46px; padding: 6px 20px; margin: 4px 0 10px; border-radius: 12px; background: #232a4d; color: #fff; font-weight: 700; cursor: pointer; list-style: none; }
+  .histkort summary::-webkit-details-marker { display: none; }
+  .histkort [open] summary { background: #e6e3d6; color: #232a4d; }
+  .histkort .lukke, .histkort [open] .aapne { display: none; } .histkort [open] .lukke { display: inline; }
+  .histkort #hLang p { font-size: 1.08rem; line-height: 1.55; margin: 0 0 12px; }
+  .kort #hLukk { position: sticky; bottom: 0; margin-top: 14px; box-shadow: 0 0 0 10px #fffdf7, 0 16px 0 10px #fffdf7; }
   .histkort a { color: #2a3470; }
   .paerer { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 12px 0; }
   .paerer i { width: 15px; height: 15px; border-radius: 50%; background: #dcd7ca; }
@@ -250,6 +255,7 @@
     <figure id="hFigur"><img id="hBilde" alt=""><figcaption id="hBildetekst"></figcaption></figure>
     <h2 id="hTittel"></h2>
     <p id="hTekst"></p>
+    <details id="hMer"><summary><span class="aapne">Les mer</span><span class="lukke">Vis mindre</span></summary><div id="hLang"></div></details>
     <p class="liten" id="hKilde"></p>
     <button id="hLukk">Fortsett</button>
   </div>
@@ -277,7 +283,7 @@
       <p class="rad"><span>⚙️</span><span>Tannhjul (fra nivå 14): biter med tannhjul i samme farge snur seg sammen.</span></p>
       <p class="rad"><span>⏪</span><span>Knappene nederst: tre eller ett nivå tilbake, et nytt brett, hint og ett nivå fram. I menyen ☰ velger du nivå, ser statistikken din, slår av lyden eller starter på nytt med helt nye brett.</span></p>
       <p class="rad"><span>💡</span><span>Lampe-Lise nede til venstre følger med og reagerer på det som skjer.</span></p>
-      <p class="rad"><span>📖</span><span>Av og til finner hun en ekstra lampe. Trykk på den, så får du en historie med kilde, om lys, strøm eller noe helt annet. Lampen venter på deg til du har tid. Historiene du har funnet, ligger i menyen ☰.</span></p>
+      <p class="rad"><span>📖</span><span>Av og til finner hun en ekstra lampe. Trykk på den, så får du en historie med kilde, om lys, strøm eller noe helt annet. «Les mer» åpner en lengre utgave. Lampen venter på deg til du har tid. Historiene du har funnet, ligger i menyen ☰.</span></p>
     </div>
     <div class="fane" data-p="ide" hidden>
       <h3>Et rolig hjernespill</h3>
@@ -338,7 +344,7 @@
       <p><a class="flere" href="https://verksted.enurr.workers.dev/" target="_blank" rel="noopener">Se flere programmer</a></p>
     </div>
     <div class="knapper"><button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button><button id="tommel" aria-pressed="false" aria-label="Tommel opp for Tenn lampen" title="Liker du spillet? Gi en tommel opp">👍</button><p id="tommelSvar" role="status"></p></div>
-    <p class="sig" id="sig">Et Enur-spill · versjon 1.11</p>
+    <p class="sig" id="sig">Et Enur-spill · versjon 1.12</p>
   </div>
 </div>
 
@@ -1000,8 +1006,11 @@ function visHistorie(h) {
     if (b.av) { t.append(/^Illustrasjon/.test(b.av) ? '' : 'Bilde: ', b.kilde ? lenke(b.av, b.kilde) : b.av); if (b.lisens) t.append(', ', b.lisenslenke ? lenke(b.lisens, b.lisenslenke) : b.lisens); }
   }
   $('hTittel').textContent = h.t; $('hTekst').textContent = h.x;
-  const k = $('hKilde'); k.textContent = (h.slag === 'Kilde' ? '' : h.slag + ' · ') + 'Kilde: '; k.append(h.u ? lenke(h.k, h.u) : h.k);
-  if (h.mer) k.append(' · Les mer: ', lenke(h.mer.navn, h.mer.lenke));
+  $('hMer').open = false; $('hMer').hidden = !h.lang;
+  $('hLang').replaceChildren(...(h.lang || []).map(a => { const p = document.createElement('p'); p.textContent = a; return p; }));
+  const k = $('hKilde'); k.textContent = (h.slag === 'Kilde' ? '' : h.slag + ' · ') + (h.kilder ? 'Kilder: ' : 'Kilde: ');
+  [{ navn: h.k, lenke: h.u }, ...(h.kilder || [])].forEach((x, i) => k.append(i ? ', ' : '', x.lenke ? lenke(x.navn, x.lenke) : x.navn));
+  if (h.mer) k.append(' · Se også: ', lenke(h.mer.navn, h.mer.lenke));
   $('historie').classList.remove('skjult'); $('hKort').scrollTop = 0;
 }
 function visSamling() {
