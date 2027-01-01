@@ -13,6 +13,7 @@ Strømmen gnistrer gjennom ledningene, og lampene blinker på.
 - **Hjelp og statistikk:** den gule «?»-knappen oppe til høyre viser regler, tips, litt historie og din statistikk.
 - **💬 Gi tilbakemelding** nederst i «?»-vinduet: feil, forslag, ros eller annet, med valgfri e-post. Sendes til en egen mottaker og blir en sak i et privat repo. Ingenting fra spillet følger med.
 - **👍 Tommel opp** ved siden av tilbakemeldingsknappen. Bare programnavnet sendes, og antallet vises på Enurs verksted.
+- **📖 Lampe-Lises historier:** etter fem løste brett, og så med 8 til 15 brett imellom, dukker det opp en ekstra lampe. Trykk på den og få en historie med kilde, ofte med bilde. 30 i alt, ingen kommer to ganger, og de samles i menyen ☰.
 - **Ingen stress:** ingen klokke. «Hint» setter én bit riktig når du står fast.
 - Gå tilbake ett eller tre nivåer, velg nivå i menyen, lag et nytt brett på samme nivå, eller start helt på nytt med nye brett. Spillet husker hvor du var.
 
@@ -20,13 +21,14 @@ Strømmen gnistrer gjennom ledningene, og lampene blinker på.
 | Fil | Hva den er |
 | --- | --- |
 | `index.html` | Hele spillet: brettmaker, tegning, lyd og temaer |
+| `historier.js`, `bilder/` | De 30 historiene og bildene til dem. Lages fra historiebanken og rettes der, ikke her |
 | `manifest.json` | Navn, farge og ikon når spillet installeres som app |
 | `sw.js` | Gjør at spillet kan installeres og spilles uten internett |
 | `icon-192.png`, `icon-512.png` | App-ikonet |
 | `.github/workflows/del-cloudflare.yml` | Lager delekopien og legger den ut på Cloudflare av seg selv ved hver fletting |
 
 ## Status
-**Versjon 1.9** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
+**Versjon 1.10** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
 
 Ferdig og spillbar. Kan installeres som app på mobilen.
 
@@ -47,6 +49,8 @@ Ferdig og spillbar. Kan installeres som app på mobilen.
 30.12.2026: Versjon 1.8 – ny hjelpefane «Hvem står bak?», med lenke til Enurs verksted.
 
 31.12.2026: Versjon 1.9 – rester av feiringen ble liggende på skjermen på Android (Samsung Fold). Nå tømmes hele feiringsflaten og himmelen i hvert bilde. «Din statistikk» er flyttet fra «?» til menyen ☰.
+
+1.1.2027: Versjon 1.10 – Lampe-Lises historier: en ekstra lampe av og til, med en historie når du tenner den.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io
 
