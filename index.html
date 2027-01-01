@@ -118,6 +118,31 @@
            box-shadow: 0 4px 14px rgba(0,0,0,.25); opacity: 0; transition: opacity .3s; pointer-events: none; margin-bottom: 4px; }
   #boble.vis { opacity: 1; }
   #statusTekst { flex: 0 1 auto; }
+  /* den ekstra lampen og historiene */
+  #status .ekstra { flex: none; width: 48px; height: 48px; padding: 0; border-radius: 50%; background: #232a4d; box-shadow: 0 0 0 2px #ffd23f; animation: lokk 2.4s ease-in-out infinite; }
+  #status:has(#ekstra:not(.skjult)) { flex-wrap: nowrap; }
+  .ekstra svg { width: 30px; height: 36px; display: block; margin: 0 auto; transform-origin: 50% 0; animation: dingle 2.4s ease-in-out infinite; }
+  .ekstra .glass { fill: #8d93a8; transition: fill .25s; }
+  .ekstra.paa .glass { fill: #ffe066; } .ekstra.paa svg { filter: drop-shadow(0 0 8px #ffe066); }
+  .kort button.ekstra { display: flex; align-items: center; gap: 12px; text-align: left; background: #232a4d; color: #fff; padding: 9px 14px; margin: 12px 0; }
+  .kort button.ekstra svg { flex: none; margin: 0; }
+  @keyframes dingle { 0%,100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+  @keyframes lokk { 0%,100% { box-shadow: 0 0 0 2px #ffd23f; } 50% { box-shadow: 0 0 0 2px #ffd23f, 0 0 16px 4px rgba(255,210,63,.7); } }
+  @media (prefers-reduced-motion: reduce) { #status .ekstra, .ekstra svg { animation: none; } }
+  .histkort { text-align: left; max-width: 520px; }
+  .histkort .forteller { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-weight: 700; color: #7a6a3a; }
+  .histkort .forteller svg { width: 34px; height: 40px; flex: none; }
+  .histkort figure { margin: 0 0 12px; }
+  .histkort img { display: block; max-width: 100%; max-height: 44dvh; width: auto; height: auto; margin: 0 auto; border-radius: 12px; }
+  .histkort figcaption { font-size: .8rem; color: #666; margin-top: 6px; line-height: 1.35; }
+  .histkort h2 { line-height: 1.15; }
+  .histkort #hTekst { font-size: 1.08rem; line-height: 1.55; }
+  .kort #hLukk { position: sticky; bottom: 0; margin-top: 14px; box-shadow: 0 0 0 10px #fffdf7; }
+  .histkort a { color: #2a3470; }
+  .paerer { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 12px 0; }
+  .paerer i { width: 15px; height: 15px; border-radius: 50%; background: #dcd7ca; }
+  .paerer i.paa { background: #ffd23f; box-shadow: 0 0 6px #ffc400; }
+  .kort .histliste button { text-align: left; background: #ece8df; color: #222; font-weight: 600; }
   .nivaaer { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; max-height: 200px;
              overflow: auto; padding: 2px; }
   .nivaaer button { margin: 0; padding: 8px 2px; font-size: .95rem; background: #ece8df; color: #333; }
@@ -152,6 +177,7 @@
       </svg>
     </div>
     <span id="statusTekst"></span>
+    <button id="ekstra" class="ekstra skjult" aria-label="Tenn den ekstra lampen og få en historie" title="Tenn den ekstra lampen"><svg viewBox="0 0 30 36" aria-hidden="true"><path d="M15 0 V8" stroke="#c9cede" stroke-width="2"/><rect x="10.5" y="7" width="9" height="7" rx="2" fill="#c9cede"/><circle class="glass" cx="15" cy="23" r="10.5"/><path d="M11.5 24 L13.5 20 L15 24 L16.5 20 L18.5 24" stroke="#3b3f52" stroke-width="1.4" fill="none"/></svg></button>
   </div>
   <nav>
     <button id="tilbake3" title="Tre nivåer tilbake">⏪ 3</button>
@@ -169,6 +195,7 @@
     <h2 id="vinnTittel">Lyset er tent!</h2>
     <p id="vinnTekst"></p>
     <p class="liten" id="vinnStat"></p>
+    <button id="vinnEkstra" class="ekstra skjult"><svg viewBox="0 0 30 36" aria-hidden="true"><path d="M15 0 V8" stroke="#c9cede" stroke-width="2"/><rect x="10.5" y="7" width="9" height="7" rx="2" fill="#c9cede"/><circle class="glass" cx="15" cy="23" r="10.5"/><path d="M11.5 24 L13.5 20 L15 24 L16.5 20 L18.5 24" stroke="#3b3f52" stroke-width="1.4" fill="none"/></svg><span>Lampe-Lise har funnet en lampe til. Tenn den!</span></button>
     <button id="neste">Neste nivå ▶</button>
     <button id="enTil" class="sek">Et brett til på dette nivået</button>
     <button id="seBrett" class="sek">Se på brettet</button>
@@ -182,6 +209,7 @@
     <button id="mLyd" class="sek">🔊 Lyd: på</button>
     <button id="mHjelp" class="sek">❓ Slik spiller du</button>
     <button id="mStat" class="sek">📊 Din statistikk</button>
+    <button id="mHist" class="sek">📖 Lampe-Lises historier</button>
     <h3>Velg nivå</h3>
     <p class="liten">Du kan gå tilbake til alle nivåer du har nådd.</p>
     <div id="nivaaListe" class="nivaaer"></div>
@@ -201,6 +229,29 @@
     <p class="liten" id="statNote"></p>
     <button class="sek" id="statNull">Nullstill statistikken</button>
     <button id="statLukk">Lukk</button>
+  </div>
+</div>
+
+<!-- Samlingen av historier (åpnes fra menyen) -->
+<div id="samling" class="lag skjult" role="dialog" aria-modal="true" aria-labelledby="sTittel">
+  <div class="kort">
+    <h2 id="sTittel">📖 Lampe-Lises historier</h2>
+    <p id="sAntall"></p>
+    <div class="paerer" id="sPaerer" aria-hidden="true"></div>
+    <div class="histliste" id="sListe"></div>
+    <button id="sLukk">Lukk</button>
+  </div>
+</div>
+
+<!-- Én historie -->
+<div id="historie" class="lag skjult" role="dialog" aria-modal="true" aria-labelledby="hTittel">
+  <div class="kort histkort" id="hKort">
+    <p class="forteller"><svg viewBox="0 0 44 52" aria-hidden="true"><circle cx="22" cy="18" r="21" fill="#ffe680" opacity=".55"/><circle cx="22" cy="18" r="15" fill="#ffe066" stroke="#e0b000" stroke-width="2"/><rect x="15" y="32" width="14" height="9" rx="2.5" fill="#9aa1ab"/><path d="M18 43 Q22 47 26 43" fill="#6b727c"/><ellipse cx="17" cy="16" rx="2.1" ry="2.6" fill="#333"/><ellipse cx="27" cy="16" rx="2.1" ry="2.6" fill="#333"/><path d="M16 22 Q22 30 28 22 Z" fill="#333"/></svg>Lampe-Lise forteller</p>
+    <figure id="hFigur"><img id="hBilde" alt=""><figcaption id="hBildetekst"></figcaption></figure>
+    <h2 id="hTittel"></h2>
+    <p id="hTekst"></p>
+    <p class="liten" id="hKilde"></p>
+    <button id="hLukk">Fortsett</button>
   </div>
 </div>
 
@@ -225,6 +276,7 @@
       <p class="rad"><span>⚙️</span><span>Tannhjul (fra nivå 14): biter med tannhjul i samme farge snur seg sammen.</span></p>
       <p class="rad"><span>⏪</span><span>Knappene nederst: tre eller ett nivå tilbake, et nytt brett, hint og ett nivå fram. I menyen ☰ velger du nivå, ser statistikken din, slår av lyden eller starter på nytt med helt nye brett.</span></p>
       <p class="rad"><span>💡</span><span>Lampe-Lise nede til venstre følger med og reagerer på det som skjer.</span></p>
+      <p class="rad"><span>📖</span><span>Av og til finner hun en ekstra lampe. Trykk på den, så får du en historie med kilde, om lys, strøm eller noe helt annet. Lampen venter på deg til du har tid. Historiene du har funnet, ligger i menyen ☰.</span></p>
     </div>
     <div class="fane" data-p="ide" hidden>
       <h3>Et rolig hjernespill</h3>
@@ -258,7 +310,7 @@
     <div class="fane" data-p="personvern" hidden>
       <p><b>Vi henter ikke inn opplysninger som kan knyttes til deg som person.</b> Eneste unntak er det du selv velger å skrive i en tilbakemelding.</p>
       <h3>Det som blir på din enhet</h3>
-      <p>Nivået ditt, innstillingene, statistikken og om du har gitt tommel opp, lagres bare i nettleseren din. Ingen andre ser det.</p>
+      <p>Nivået ditt, innstillingene, statistikken, historiene du har funnet og om du har gitt tommel opp, lagres bare i nettleseren din. Ingen andre ser det.</p>
       <!-- telling-hjelp -->
       <h3>Hvis du sender en tilbakemelding</h3>
       <p>Da får vi det du skriver, sammen med programnavn, versjon, nettlesertype og land. Meldingene lagres hos en amerikansk nettjeneste.</p>
@@ -276,7 +328,7 @@
       <p><a class="flere" href="https://verksted.enurr.workers.dev/" target="_blank" rel="noopener">Se flere programmer</a></p>
     </div>
     <div class="knapper"><button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button><button id="tommel" aria-pressed="false" aria-label="Tommel opp for Tenn lampen" title="Liker du spillet? Gi en tommel opp">👍</button><p id="tommelSvar" role="status"></p></div>
-    <p class="sig" id="sig">Et Enur-spill · versjon 1.9</p>
+    <p class="sig" id="sig">Et Enur-spill · versjon 1.10</p>
   </div>
 </div>
 
@@ -312,6 +364,7 @@
   </div>
 </div>
 
+<script src="historier.js"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -891,7 +944,70 @@ function registrerLøst() {
   st.siste = nøkkel; st.løst++; st.trekk += trekk; st.hint += hintAnt; if (!hintAnt) st.utenHint++;
   st.lamper += B.lamper.length; st.temaer[tema.id] = (st.temaer[tema.id] || 0) + 1;
   try { localStorage.setItem(STATNØKKEL, JSON.stringify(st)); } catch (e) {}
+  tellTilHistorie();
 }
+
+// ---------- Lampe-Lises historier (historier.js, laget fra historiebanken) ----------
+// Den første kommer etter FØRSTE løste brett, og så er det tilfeldig mellom MINST og MEST brett til neste.
+// Lampen blir stående til du trykker på den. Ingen historie kommer to ganger.
+const FØRSTE = 5, MINST = 8, MEST = 15;
+const HISTNØKKEL = 'tennlampen-historier';
+const historier = typeof HISTORIER === 'undefined' ? [] : HISTORIER;
+let H = { teller: 0, neste: FØRSTE, venter: false, funnet: [] };
+try { const l = JSON.parse(localStorage.getItem(HISTNØKKEL)); if (l && Array.isArray(l.funnet)) H = Object.assign(H, l); } catch (e) {}
+function lagreH() { try { localStorage.setItem(HISTNØKKEL, JSON.stringify(H)); } catch (e) {} }
+const ufunnet = () => historier.filter(h => !H.funnet.includes(h.id));
+function tellTilHistorie() {
+  if (H.venter || !ufunnet().length) return;
+  H.teller++;
+  if (H.teller >= H.neste) H.venter = true;
+  lagreH(); visEkstra(); tilpass();
+}
+function visEkstra() {
+  const vis = H.venter && ufunnet().length > 0;
+  for (const id of ['ekstra', 'vinnEkstra']) { $(id).classList.toggle('skjult', !vis); $(id).classList.remove('paa'); }
+}
+function tennEkstra(knapp) {
+  if (!H.venter || knapp.classList.contains('paa')) return;
+  let valg = ufunnet(); if (!valg.length) return;
+  if (!H.funnet.length) valg = valg.filter(h => h.bilde);   // den aller første har alltid bilde
+  const h = tilfeldig(valg.length ? valg : ufunnet());
+  knapp.classList.add('paa'); LYD.pling(H.funnet.length); figur('glad');
+  H.funnet.push(h.id); H.venter = false; H.teller = 0; H.neste = MINST + Math.floor(Math.random() * (MEST - MINST + 1));
+  lagreH();
+  setTimeout(() => { visHistorie(h); visEkstra(); tilpass(); }, 650);
+}
+function lenke(tekst, adresse) {
+  const a = document.createElement('a'); a.textContent = tekst; a.href = adresse; a.target = '_blank'; a.rel = 'noopener'; return a;
+}
+function visHistorie(h) {
+  const b = h.bilde, bilde = $('hBilde');
+  $('hFigur').hidden = !b; bilde.removeAttribute('src');
+  if (b) {
+    bilde.onerror = () => { $('hFigur').hidden = true; };
+    bilde.width = b.b; bilde.height = b.h; bilde.alt = b.alt; bilde.src = 'bilder/' + b.fil;
+    const t = $('hBildetekst'); t.textContent = b.alt + '. ';
+    if (b.av) { t.append(/^Illustrasjon/.test(b.av) ? '' : 'Bilde: ', b.kilde ? lenke(b.av, b.kilde) : b.av); if (b.lisens) t.append(', ', b.lisenslenke ? lenke(b.lisens, b.lisenslenke) : b.lisens); }
+  }
+  $('hTittel').textContent = h.t; $('hTekst').textContent = h.x;
+  const k = $('hKilde'); k.textContent = (h.slag === 'Kilde' ? '' : h.slag + ' · ') + 'Kilde: '; k.append(h.u ? lenke(h.k, h.u) : h.k);
+  if (h.mer) k.append(' · Les mer: ', lenke(h.mer.navn, h.mer.lenke));
+  $('historie').classList.remove('skjult'); $('hKort').scrollTop = 0;
+}
+function visSamling() {
+  const funnet = H.funnet.map(id => historier.find(h => h.id === id)).filter(Boolean), igjen = historier.length - funnet.length;
+  $('sAntall').textContent = !funnet.length ? 'Ingen funnet ennå. Spill videre, så dukker det opp en ekstra lampe.'
+    : `Du har funnet ${funnet.length} av ${historier.length}.` + (H.venter ? ' En ekstra lampe venter nede på skjermen.' : igjen ? ' Flere dukker opp mens du spiller.' : ' Det er alle sammen!');
+  $('sPaerer').innerHTML = historier.map((h, i) => `<i class="${i < funnet.length ? 'paa' : ''}"></i>`).join('');
+  $('sListe').replaceChildren(...funnet.map(h => { const b = document.createElement('button'); b.textContent = h.t; b.onclick = () => visHistorie(h); return b; }).reverse());
+  $('samling').classList.remove('skjult');
+}
+$('ekstra').onclick = e => tennEkstra(e.currentTarget);
+$('vinnEkstra').onclick = e => tennEkstra(e.currentTarget);
+$('hLukk').onclick = () => $('historie').classList.add('skjult');
+$('mHist').onclick = () => { $('meny').classList.add('skjult'); visSamling(); };
+$('sLukk').onclick = () => $('samling').classList.add('skjult');
+visEkstra();
 function visStatistikk() {
   const st = hentStat();
   let fav = null; for (const [id, n] of Object.entries(st.temaer)) if (!fav || n > fav[1]) fav = [id, n];
